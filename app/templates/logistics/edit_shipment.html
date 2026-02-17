@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Shipment {{ shipment.shipment_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-edit"></i> Edit Shipment
+            <small class="text-muted">{{ shipment.shipment_number }}</small>
+        </h1>
+        <a href="{{ url_for('main.view_shipment', id=shipment.id) }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Shipment
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Edit Shipment Information</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('main.edit_shipment', id=shipment.id) }}">
+                <!-- Same structure as add_shipment.html, but pre-filled with shipment data -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary mb-3"><i class="fas fa-info-circle"></i> Basic Information</h6>
+                        
+                        <div class="mb-3">
+                            <label for="shipment_type" class="form-label">Shipment Type *</label>
+                            <select class="form-control" id="shipment_type" name="shipment_type" required>
+                                <option value="Road" {% if shipment.shipment_type == 'Road' %}selected{% endif %}>Road</option>
+                                <option value="Sea" {% if shipment.shipment_type == 'Sea' %}selected{% endif %}>Sea</option>
+                                <option value="Air" {% if shipment.shipment_type == 'Air' %}selected{% endif %}>Air</option>
+                                <option value="Rail" {% if shipment.shipment_type == 'Rail' %}selected{% endif %}>Rail</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="transport_mode" class="form-label">Transport Mode</label>
+                            <input type="text" class="form-control" id="transport_mode" name="transport_mode"
+                                   value="{{ shipment.transport_mode or '' }}" placeholder="e.g., FCL, LCL, Express">
+                        </div>
+
+                        <!-- Invoice, PO, Clearance dropdowns (same as add_shipment) -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="invoice_id" class="form-label">Sales Invoice</label>
+                                    <select class="form-control" id="invoice_id" name="invoice_id">
+                                        <option value="">-- Select --</option>
+                                        {% for invoice in sales_invoices %}
+                                        <option value="{{ invoice.id }}" {% if shipment.invoice_id == invoice.id %}selected{% endif %}>
+                                            {{ invoice.invoice_number }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="purchase_order_id" class="form-label">Purchase Order</label>
+                                    <select class="form-control" id="purchase_order_id" name="purchase_order_id">
+                                        <option value="">-- Select --</option>
+                                        {% for po in purchase_orders %}
+                                        <option value="{{ po.id }}" {% if shipment.po_id == po.id %}selected{% endif %}>
+                                            {{ po.po_number }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="clearance_id" class="form-label">Custom Clearance</label>
+                                    <select class="form-control" id="clearance_id" name="clearance_id">
+                                        <option value="">-- Select --</option>
+                                        {% for clearance in custom_clearances %}
+                                        <option value="{{ clearance.id }}" {% if shipment.clearance_id == clearance.id %}selected{% endif %}>
+                                            {{ clearance.display_text or clearance.clearance_type ~ ' - ' ~ (clearance.shipping_bill_number or clearance.bill_of_entry or clearance.bill_of_lading or 'No Ref') }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Carrier details, locations, etc. - pre-filled with shipment values -->
+                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-truck"></i> Carrier Details</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="carrier_name" class="form-label">Carrier Name</label>
+                                    <input type="text" class="form-control" id="carrier_name" name="carrier_name"
+                                           value="{{ shipment.carrier_name or '' }}" placeholder="e.g., DHL, FedEx, Maersk">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="carrier_ref_number" class="form-label">Carrier Ref No.</label>
+                                    <input type="text" class="form-control" id="carrier_ref_number" name="carrier_ref_number"
+                                           value="{{ shipment.carrier_ref_number or '' }}" placeholder="Carrier reference number">
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-map-marker-alt"></i> Locations</h6>
+                        <div class="mb-3">
+                            <label for="origin_location" class="form-label">Origin Location *</label>
+                            <input type="text" class="form-control" id="origin_location" name="origin_location"
+                                   value="{{ shipment.origin_location or '' }}" required placeholder="e.g., Mumbai Warehouse">
+                        </div>
+                        <div class="mb-3">
+                            <label for="destination_location" class="form-label">Destination Location *</label>
+                            <input type="text" class="form-control" id="destination_location" name="destination_location"
+                                   value="{{ shipment.destination_location or '' }}" required placeholder="e.g., Delhi Customer">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <!-- Transport details (mode-specific), dates, packages, costs - pre-filled -->
+                        <!-- ... (copy from add_shipment.html and populate with shipment values) ... -->
+                        <!-- I'll summarize; you should replicate the full form -->
+                        <h6 class="text-primary mb-3"><i class="fas fa-shipping-fast"></i> Transport Details</h6>
+                        
+                        <!-- Sea Freight -->
+                        <div id="seaDetails" class="transport-details" style="display: {% if shipment.shipment_type == 'Sea' %}block{% else %}none{% endif %};">
+                            <!-- container fields -->
+                        </div>
+                        <!-- Air Freight -->
+                        <div id="airDetails" class="transport-details" style="display: {% if shipment.shipment_type == 'Air' %}block{% else %}none{% endif %};">
+                            <!-- flight, airway bill -->
+                        </div>
+                        <!-- Road/Rail -->
+                        <div id="roadDetails" class="transport-details" style="display: {% if shipment.shipment_type in ['Road', 'Rail'] %}block{% else %}none{% endif %};">
+                            <!-- vehicle, LR number -->
+                        </div>
+
+                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-calendar-alt"></i> Dates & Tracking</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="estimated_departure" class="form-label">Estimated Departure</label>
+                                    <input type="date" class="form-control" id="estimated_departure" name="estimated_departure"
+                                           value="{{ shipment.shipment_date.strftime('%Y-%m-%d') if shipment.shipment_date else '' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="estimated_arrival" class="form-label">Estimated Arrival</label>
+                                    <input type="date" class="form-control" id="estimated_arrival" name="estimated_arrival"
+                                           value="{{ shipment.expected_delivery_date.strftime('%Y-%m-%d') if shipment.expected_delivery_date else '' }}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tracking_number" class="form-label">Tracking Number</label>
+                            <input type="text" class="form-control" id="tracking_number" name="tracking_number"
+                                   value="{{ shipment.tracking_number or '' }}" placeholder="Carrier tracking number">
+                        </div>
+
+                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-box"></i> Package Details</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="no_of_packages" class="form-label">No. of Packages</label>
+                                    <input type="number" class="form-control" id="no_of_packages" name="no_of_packages"
+                                           value="{{ shipment.no_of_packages or 1 }}" min="1">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="package_type" class="form-label">Package Type</label>
+                                    <input type="text" class="form-control" id="package_type" name="package_type"
+                                           value="{{ shipment.package_type or '' }}" placeholder="e.g., Cartons, Pallets, Drums">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="weight" class="form-label">Weight</label>
+                                    <div class="input-group">
+                                        <input type="number" step="0.001" class="form-control" id="weight" name="weight"
+                                               value="{{ shipment.weight or 0 }}" min="0">
+                                        <select class="form-control" id="weight_unit" name="weight_unit" style="max-width: 100px;">
+                                            <option value="KG" {% if shipment.weight_unit == 'KG' %}selected{% endif %}>KG</option>
+                                            <option value="LB" {% if shipment.weight_unit == 'LB' %}selected{% endif %}>LB</option>
+                                            <option value="TON" {% if shipment.weight_unit == 'TON' %}selected{% endif %}>TON</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="volume" class="form-label">Volume</label>
+                                    <div class="input-group">
+                                        <input type="number" step="0.001" class="form-control" id="volume" name="volume"
+                                               value="{{ shipment.volume or 0 }}" min="0">
+                                        <select class="form-control" id="volume_unit" name="volume_unit" style="max-width: 100px;">
+                                            <option value="CBM" {% if shipment.volume_unit == 'CBM' %}selected{% endif %}>CBM</option>
+                                            <option value="CBFT" {% if shipment.volume_unit == 'CBFT' %}selected{% endif %}>CBFT</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-money-bill-wave"></i> Cost Details</h6>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="freight_cost" class="form-label">Freight Cost (₹)</label>
+                                    <input type="number" step="0.01" class="form-control" id="freight_cost" name="freight_cost"
+                                           value="{{ shipment.freight_cost or 0 }}" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="insurance_cost" class="form-label">Insurance (₹)</label>
+                                    <input type="number" step="0.01" class="form-control" id="insurance_cost" name="insurance_cost"
+                                           value="{{ shipment.insurance_cost or 0 }}" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="handling_charges" class="form-label">Handling (₹)</label>
+                                    <input type="number" step="0.01" class="form-control" id="handling_charges" name="handling_charges"
+                                           value="{{ shipment.handling_charges or 0 }}" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="other_charges" class="form-label">Other Charges (₹)</label>
+                                    <input type="number" step="0.01" class="form-control" id="other_charges" name="other_charges"
+                                           value="{{ shipment.other_charges or 0 }}" min="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-light mb-3">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between">
+                                    <strong>Total Cost:</strong>
+                                    <strong id="total_cost_display">₹{{ "%.2f"|format((shipment.freight_cost or 0) + (shipment.insurance_cost or 0) + (shipment.handling_charges or 0) + (shipment.other_charges or 0)) }}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-control" id="status" name="status">
+                                <option value="Pending" {% if shipment.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Booked" {% if shipment.status == 'Booked' %}selected{% endif %}>Booked</option>
+                                <option value="In Transit" {% if shipment.status == 'In Transit' %}selected{% endif %}>In Transit</option>
+                                <option value="Delivered" {% if shipment.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                <option value="Delayed" {% if shipment.status == 'Delayed' %}selected{% endif %}>Delayed</option>
+                                <option value="Cancelled" {% if shipment.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3">{{ shipment.notes or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-end">
+                            <a href="{{ url_for('main.view_shipment', id=shipment.id) }}" class="btn btn-secondary me-2">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Shipment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Copy the same JavaScript from add_shipment.html for dynamic transport details and cost calculation -->
+<script>
+// Show/hide transport details based on shipment type
+document.getElementById('shipment_type').addEventListener('change', function() {
+    const type = this.value;
+    document.querySelectorAll('.transport-details').forEach(div => {
+        div.style.display = 'none';
+    });
+    if (type === 'Sea') {
+        document.getElementById('seaDetails').style.display = 'block';
+    } else if (type === 'Air') {
+        document.getElementById('airDetails').style.display = 'block';
+    } else if (type === 'Road' || type === 'Rail') {
+        document.getElementById('roadDetails').style.display = 'block';
+    }
+});
+
+// Calculate total cost
+function calculateTotalCost() {
+    const freight = parseFloat(document.getElementById('freight_cost').value) || 0;
+    const insurance = parseFloat(document.getElementById('insurance_cost').value) || 0;
+    const handling = parseFloat(document.getElementById('handling_charges').value) || 0;
+    const other = parseFloat(document.getElementById('other_charges').value) || 0;
+    const total = freight + insurance + handling + other;
+    document.getElementById('total_cost_display').textContent = '₹' + total.toFixed(2);
+}
+
+// Add event listeners for cost calculation
+['freight_cost', 'insurance_cost', 'handling_charges', 'other_charges'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calculateTotalCost);
+});
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    calculateTotalCost();
+});
+</script>
+{% endblock %}

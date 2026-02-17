@@ -1,0 +1,592 @@
+{% extends "base.html" %}
+
+{% block title %}Clearance {{ clearance.shipping_bill_number or 'Details' }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-passport"></i> {{ clearance.shipping_bill_number or 'Clearance' }}
+            <small class="text-muted">{{ clearance.clearance_type }} Clearance</small>
+        </h1>
+        <div>
+            <a href="{{ url_for('main.custom_clearance_list') }}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+            <a href="{{ url_for('main.edit_custom_clearance', id=clearance.id) }}" class="btn btn-warning me-2">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <button type="button" class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                <i class="fas fa-upload"></i> Upload Document
+            </button>
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#printInvoiceModal">
+                <i class="fas fa-print"></i> Print Invoice
+            </button>
+        </div>
+    </div>
+
+    <!-- Status Alert -->
+    {% if clearance.status == 'Delayed' %}
+    <div class="alert alert-danger mb-4">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>CLEARANCE DELAYED!</strong> This clearance is behind schedule.
+    </div>
+    {% elif clearance.status == 'In Progress' %}
+    <div class="alert alert-info mb-4">
+        <i class="fas fa-clock"></i>
+        <strong>CLEARANCE IN PROGRESS</strong> This clearance is currently being processed.
+    </div>
+    {% elif clearance.status == 'Completed' %}
+    <div class="alert alert-success mb-4">
+        <i class="fas fa-check-circle"></i>
+        <strong>CLEARANCE COMPLETED</strong> This clearance has been processed successfully.
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Left Column - Clearance Details -->
+        <div class="col-md-8">
+            <!-- Basic Information Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Clearance Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th width="40%">Clearance Type:</th>
+                                    <td>
+                                        <span class="badge bg-{{ 'primary' if clearance.clearance_type == 'Import' else 'success' }}">
+                                            {{ clearance.clearance_type }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Shipping Bill:</th>
+                                    <td><code>{{ clearance.shipping_bill_number or '-' }}</code></td>
+                                </tr>
+                                <tr>
+                                    <th>Declaration No:</th>
+                                    <td>{{ clearance.declaration_number or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Bill of Entry:</th>
+                                    <td>{{ clearance.bill_of_entry or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Bill of Lading:</th>
+                                    <td>{{ clearance.bill_of_lading or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Incoterms:</th>
+                                    <td>{{ clearance.incoterms or '-' }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th width="40%">Status:</th>
+                                    <td>
+                                        {% if clearance.status == 'Completed' %}
+                                        <span class="badge bg-success">{{ clearance.status }}</span>
+                                        {% elif clearance.status == 'In Progress' %}
+                                        <span class="badge bg-info">{{ clearance.status }}</span>
+                                        {% elif clearance.status == 'Delayed' %}
+                                        <span class="badge bg-danger">{{ clearance.status }}</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">{{ clearance.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Vessel/Flight:</th>
+                                    <td>{{ clearance.vessel_flight_name or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Vessel No.:</th>
+                                    <td>{{ clearance.vessel_flight_number or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Filed Date:</th>
+                                    <td>{{ clearance.filed_date.strftime('%Y-%m-%d') if clearance.filed_date else '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Clearance Date:</th>
+                                    <td>{{ clearance.clearance_date.strftime('%Y-%m-%d') if clearance.clearance_date else '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Expected Date:</th>
+                                    <td>{{ clearance.expected_clearance_date.strftime('%Y-%m-%d') if clearance.expected_clearance_date else '-' }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Port Information -->
+                    <div class="mt-4 pt-3 border-top">
+                        <h6><i class="fas fa-map-marker-alt"></i> Port Information</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Port of Loading:</strong></p>
+                                <p class="text-muted">{{ clearance.port_of_loading or '-' }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Port of Discharge:</strong></p>
+                                <p class="text-muted">{{ clearance.port_of_discharge or '-' }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Related Documents -->
+                    {% if clearance.sales_invoice_number or clearance.purchase_order_number %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h6><i class="fas fa-file-invoice"></i> Related Documents</h6>
+                        <div class="row">
+                            {% if clearance.sales_invoice_number %}
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Sales Invoice:</strong></p>
+                                <p class="text-muted">
+                                    {{ clearance.sales_invoice_number }}
+                                    {% if clearance.sales_customer_name %}
+                                    <br><small>Customer: {{ clearance.sales_customer_name }}</small>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            {% endif %}
+                            {% if clearance.purchase_order_number %}
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Purchase Order:</strong></p>
+                                <p class="text-muted">
+                                    {{ clearance.purchase_order_number }}
+                                    {% if clearance.purchase_supplier_name %}
+                                    <br><small>Supplier: {{ clearance.purchase_supplier_name }}</small>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Notes -->
+                    {% if clearance.notes %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h6><i class="fas fa-sticky-note"></i> Notes</h6>
+                        <p class="text-muted">{{ clearance.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Documents Card -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt"></i> Documents 
+                        {% if documents %}
+                        <span class="badge bg-secondary ms-2">{{ documents|length }}</span>
+                        {% endif %}
+                    </h5>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                        <i class="fas fa-plus"></i> Add Document
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% if documents %}
+                    <div class="list-group">
+                        {% for doc in documents %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="mb-1">{{ doc.document_type }}</h6>
+                                        <span class="badge bg-{{ 'success' if doc.status == 'Approved' else 'warning' if doc.status == 'Submitted' else 'secondary' }}">
+                                            {{ doc.status }}
+                                        </span>
+                                    </div>
+                                    <p class="mb-1">
+                                        <i class="fas fa-file"></i> {{ doc.document_name or 'Document' }}
+                                        {% if doc.notes %}
+                                        <br><small class="text-muted">{{ doc.notes }}</small>
+                                        {% endif %}
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="far fa-clock"></i> 
+                                        {% if doc.uploaded_date %}
+                                            {{ doc.uploaded_date.strftime('%Y-%m-%d %H:%M') }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="ms-3">
+                                    {% if doc.document_path %}
+                                    <a href="{{ url_for('static', filename=doc.document_path) }}" 
+                                       target="_blank" class="btn btn-sm btn-outline-primary" 
+                                       title="Download document">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">No file</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-upload fa-3x text-muted mb-3"></i>
+                        <h5>No Documents Yet</h5>
+                        <p class="text-muted">Upload your first document to get started</p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                            <i class="fas fa-upload"></i> Upload First Document
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Status History -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Status History</h5>
+                </div>
+                <div class="card-body">
+                    {% if status_history %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                    <th>Updated By</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for history in status_history %}
+                                <tr>
+                                    <td>
+                                        {{ history.updated_at.strftime('%Y-%m-%d') if history.updated_at else '' }}
+                                        <br>
+                                        <small class="text-muted">
+                                            {{ history.updated_at.strftime('%H:%M') if history.updated_at else '' }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if history.status == 'Completed' else 'info' if history.status == 'In Progress' else 'warning' }}">
+                                            {{ history.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ history.updated_by_name or 'System' }}</td>
+                                    <td><small>{{ history.remarks or '-' }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">No status history available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Duty & Agent -->
+        <div class="col-md-4">
+            <!-- International Duty Information Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">International Duty Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Custom Duty:</th>
+                            <td class="text-end">₹{{ "%.2f"|format(clearance.custom_duty or 0) }}</td>
+                        </tr>
+                        <tr>
+                            <th>IGST:</th>
+                            <td class="text-end">₹{{ "%.2f"|format(clearance.igst_amount or 0) }}</td>
+                        </tr>
+                        <tr>
+                            <th>CESS:</th>
+                            <td class="text-end">₹{{ "%.2f"|format(clearance.cess_amount or 0) }}</td>
+                        </tr>
+                        <tr>
+                            <th>Other Charges:</th>
+                            <td class="text-end">₹{{ "%.2f"|format(clearance.other_charges or 0) }}</td>
+                        </tr>
+                        <tr class="table-success">
+                            <th><strong>Total Duty:</strong></th>
+                            <td class="text-end">
+                                <strong>₹{{ "%.2f"|format((clearance.custom_duty or 0) + (clearance.igst_amount or 0) + (clearance.cess_amount or 0) + (clearance.other_charges or 0)) }}</strong>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Custom Agent Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Custom Agent Details</h5>
+                </div>
+                <div class="card-body">
+                    {% if clearance.custom_agent %}
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Agent Name:</th>
+                            <td>{{ clearance.custom_agent }}</td>
+                        </tr>
+                        <tr>
+                            <th>License No.:</th>
+                            <td><code>{{ clearance.custom_agent_license or '-' }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Contact:</th>
+                            <td>{{ clearance.agent_contact or '-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ clearance.agent_email or '-' }}</td>
+                        </tr>
+                    </table>
+                    {% else %}
+                    <p class="text-muted text-center">No custom agent assigned</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('main.edit_custom_clearance', id=clearance.id) }}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Update Clearance
+                        </a>
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                            <i class="fas fa-upload"></i> Upload Document
+                        </button>
+                        {% if clearance.clearance_type == 'Import' %}
+                        <a href="{{ url_for('main.add_new_shipment', clearance_id=clearance.id) }}" class="btn btn-primary">
+                         Create Shipment
+                        </a>
+                        {% endif %}
+                        <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#printInvoiceModal">
+                            <i class="fas fa-print"></i> Print Invoice
+                        </button>
+                        <a href="{{ url_for('main.custom_clearance_list') }}" class="btn btn-secondary">
+                            <i class="fas fa-list"></i> All Clearances
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Document Modal -->
+<div class="modal fade" id="uploadDocumentModal" tabindex="-1" aria-labelledby="uploadDocumentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadDocumentModalLabel">
+                    <i class="fas fa-upload"></i> Upload Document
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('main.upload_clearance_document', id=clearance.id) }}" 
+                      enctype="multipart/form-data" id="documentUploadForm">
+                    
+                    <div class="mb-3">
+                        <label for="document_type" class="form-label">Document Type *</label>
+                        <select class="form-control" id="document_type" name="document_type" required>
+                            <option value="">-- Select Type --</option>
+                            <option value="Commercial Invoice">Commercial Invoice</option>
+                            <option value="Packing List">Packing List</option>
+                            <option value="Bill of Lading">Bill of Lading</option>
+                            <option value="Bill of Entry">Bill of Entry</option>
+                            <option value="Certificate of Origin">Certificate of Origin</option>
+                            <option value="Insurance Certificate">Insurance Certificate</option>
+                            <option value="Phytosanitary Certificate">Phytosanitary Certificate</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="document_file" class="form-label">Select File *</label>
+                        <input type="file" class="form-control" id="document_file" 
+                               name="document_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+                        <small class="text-muted">Max size: 10MB. Allowed: PDF, JPG, PNG, DOC</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="document_notes" class="form-label">Description</label>
+                        <textarea class="form-control" id="document_notes" name="document_notes" 
+                                  rows="2" placeholder="Enter document description..."></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <small>Document will be stored securely for customs compliance.</small>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="uploadButton">
+                            <i class="fas fa-upload"></i> Upload Document
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Print Invoice Modal -->
+<div class="modal fade" id="printInvoiceModal" tabindex="-1" aria-labelledby="printInvoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="printInvoiceModalLabel">
+                    <i class="fas fa-print"></i> Print Commercial Invoice
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-primary">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-user fa-3x text-primary"></i>
+                                </div>
+                                <h5>Customer Copy</h5>
+                                <p class="text-muted small">Standard commercial invoice for customer records</p>
+                                <a href="{{ url_for('main.print_sales_invoice', id=clearance.related_invoice_id) if clearance.related_invoice_id else '#' }}" 
+                                   class="btn btn-primary w-100" target="_blank">
+                                    <i class="fas fa-print"></i> Print Customer Copy
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-warning">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-university fa-3x text-warning"></i>
+                                </div>
+                                <h5>Bank Copy</h5>
+                                <p class="text-muted small">Includes bank details for payment processing</p>
+                                <a href="{{ url_for('main.print_sales_invoice', id=clearance.related_invoice_id, copy_for='bank') if clearance.related_invoice_id else '#' }}" 
+                                   class="btn btn-warning w-100" target="_blank">
+                                    <i class="fas fa-print"></i> Print Bank Copy
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-success">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-passport fa-3x text-success"></i>
+                                </div>
+                                <h5>Customs Copy</h5>
+                                <p class="text-muted small">Includes customs declaration and HS codes</p>
+                                <a href="{{ url_for('main.print_sales_invoice', id=clearance.related_invoice_id, copy_for='customs') if clearance.related_invoice_id else '#' }}" 
+                                   class="btn btn-success w-100" target="_blank">
+                                    <i class="fas fa-print"></i> Print Customs Copy
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Note:</strong> Each copy includes specific information required by the recipient. 
+                    Use the appropriate copy for each purpose.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Document upload form handling
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadForm = document.getElementById('documentUploadForm');
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', function(e) {
+            const fileInput = document.getElementById('document_file');
+            const uploadButton = document.getElementById('uploadButton');
+            
+            // Validate file size (10MB limit)
+            if (fileInput.files.length > 0) {
+                const fileSize = fileInput.files[0].size; // in bytes
+                const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+                
+                if (fileSize > maxSize) {
+                    e.preventDefault();
+                    alert('File is too large! Maximum size is 10MB.');
+                    return false;
+                }
+                
+                // Validate file type
+                const allowedTypes = [
+                    'application/pdf', 
+                    'image/jpeg', 
+                    'image/jpg', 
+                    'image/png',
+                    'application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ];
+                const fileType = fileInput.files[0].type;
+                
+                if (!allowedTypes.includes(fileType)) {
+                    e.preventDefault();
+                    alert('Invalid file type. Allowed: PDF, JPG, PNG, DOC, DOCX');
+                    return false;
+                }
+            } else {
+                e.preventDefault();
+                alert('Please select a file to upload.');
+                return false;
+            }
+            
+            // Show loading state
+            uploadButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+            uploadButton.disabled = true;
+            
+            return true;
+        });
+    }
+    
+    // Reset form when modal is closed
+    const uploadModal = document.getElementById('uploadDocumentModal');
+    if (uploadModal) {
+        uploadModal.addEventListener('hidden.bs.modal', function () {
+            const form = document.getElementById('documentUploadForm');
+            if (form) {
+                form.reset();
+            }
+            const uploadButton = document.getElementById('uploadButton');
+            if (uploadButton) {
+                uploadButton.innerHTML = '<i class="fas fa-upload"></i> Upload Document';
+                uploadButton.disabled = false;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

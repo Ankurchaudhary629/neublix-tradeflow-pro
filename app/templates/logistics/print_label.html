@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Shipping Label - {{ shipment.shipment_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+        .no-print, .btn, footer, .footer, .navbar { display: none !important; }
+        .label-container { width: 100%; border: 2px solid #000; padding: 20px; }
+        .barcode { font-family: 'Courier New', monospace; letter-spacing: 3px; }
+    }
+    .label-container { max-width: 800px; margin: 0 auto; border: 1px solid #ccc; padding: 30px; border-radius: 8px; }
+    .label-header { text-align: center; border-bottom: 2px solid #333; margin-bottom: 20px; }
+    .label-row { display: flex; margin-bottom: 15px; }
+    .label-col { flex: 1; }
+    .label-label { font-weight: bold; color: #555; }
+    .label-value { font-size: 1.2em; }
+    .barcode { font-size: 1.5em; background: #f5f5f5; padding: 10px; text-align: center; }
+    .carrier-logo { font-size: 2em; color: #0066cc; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="no-print mb-3">
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="fas fa-print"></i> Print Label
+        </button>
+        <a href="{{ url_for('main.view_shipment', id=shipment.id) }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="label-container">
+        <div class="label-header">
+            <h2>SHIPPING LABEL</h2>
+            <p class="carrier-logo"><i class="fas fa-shipping-fast"></i> {{ shipment.carrier_name or 'CARRIER' }}</p>
+        </div>
+
+        <div class="label-row">
+            <div class="label-col">
+                <div class="label-label">FROM:</div>
+                <div class="label-value">{{ shipment.origin_location or 'N/A' }}</div>
+            </div>
+            <div class="label-col">
+                <div class="label-label">TO:</div>
+                <div class="label-value">{{ shipment.destination_location or 'N/A' }}</div>
+            </div>
+        </div>
+
+        <div class="label-row">
+            <div class="label-col">
+                <div class="label-label">Shipment #:</div>
+                <div class="label-value"><strong>{{ shipment.shipment_number }}</strong></div>
+            </div>
+            <div class="label-col">
+                <div class="label-label">Tracking #:</div>
+                <div class="label-value">{{ shipment.tracking_number or 'N/A' }}</div>
+            </div>
+        </div>
+
+        <div class="label-row">
+            <div class="label-col">
+                <div class="label-label">Carrier Reference:</div>
+                <div class="label-value">{{ shipment.carrier_ref_number or 'N/A' }}</div>
+            </div>
+            <div class="label-col">
+                <div class="label-label">Date:</div>
+                <div class="label-value">{{ shipment.shipment_date.strftime('%d-%b-%Y') if shipment.shipment_date else '' }}</div>
+            </div>
+        </div>
+
+        <div class="label-row">
+            <div class="label-col">
+                <div class="label-label">Weight:</div>
+                <div class="label-value">{{ shipment.weight or 0 }} {{ shipment.weight_unit or 'KG' }}</div>
+            </div>
+            <div class="label-col">
+                <div class="label-label">Volume:</div>
+                <div class="label-value">{{ shipment.volume or 0 }} {{ shipment.volume_unit or 'CBM' }}</div>
+            </div>
+            <div class="label-col">
+                <div class="label-label">Packages:</div>
+                <div class="label-value">{{ shipment.no_of_packages or 1 }} x {{ shipment.package_type or 'CTN' }}</div>
+            </div>
+        </div>
+
+        <div class="barcode">
+            <span>{{ shipment.tracking_number or shipment.shipment_number }}</span>
+        </div>
+
+        <div class="label-row mt-4">
+            <div class="label-col text-center">
+                <div class="label-label">Status</div>
+                <div class="label-value">{{ shipment.status }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-chart-line"></i> Sales Reports</h1>
+        <div>
+            <a href="{{ url_for('main.reports_index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Reports
+            </a>
+        </div>
+    </div>
+    
+    <!-- Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ date_from or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ date_to or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a href="{{ url_for('main.sales_reports') }}" class="btn btn-secondary">Clear</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Export Buttons -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Export Options</h5>
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="exportReport('excel')">
+                    <i class="fas fa-file-excel"></i> Excel
+                </button>
+                <button class="btn btn-danger" onclick="exportReport('pdf')">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </button>
+                <button class="btn btn-info" onclick="exportReport('csv')">
+                    <i class="fas fa-file-csv"></i> CSV
+                </button>
+                <button class="btn btn-secondary" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+    <!-- Summary Card -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Sales Summary</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <p>Total Invoices: <strong>{{ sales_data|length }}</strong></p>
+                    <p>Total Sales Amount: <strong>₹ {{ "%.2f"|format(total_sales) }}</strong></p>
+                </div>
+                <div class="col-md-6">
+                    <p>Date Range: {{ date_from or 'All' }} to {{ date_to or 'All' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sales Table -->
+    {% if sales_data %}
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Sales Invoices</h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Invoice No.</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for invoice in sales_data %}
+                        <tr>
+                            <td>{{ invoice.invoice_number }}</td>
+                            <td>{{ invoice.customer_name or 'N/A' }}</td>
+                            <td>{{ invoice.invoice_date or '' }}</td>
+                            <td>₹ {{ "%.2f"|format(invoice.total_amount) if invoice.total_amount else '0.00' }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if invoice.status == 'Paid' else 'warning' if invoice.status == 'Pending' else 'info' }}">
+                                    {{ invoice.status or 'Draft' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-file-invoice-dollar fa-3x text-muted mb-3"></i>
+            <h4>No sales data found</h4>
+            <p class="text-muted">Try adjusting your filters or create some sales invoices.</p>
+        </div>
+    </div>
+    <!-- Add to your report templates (sales_reports.html, purchase_reports.html) -->
+    <div class="d-flex justify-content-end mb-3">
+     <a href="{{ url_for('main.export_sales', format='pdf') }}" class="btn btn-danger me-2">
+        <i class="fas fa-file-pdf"></i> Export PDF
+     </a>
+     <a href="{{ url_for('main.export_sales', format='excel') }}" class="btn btn-success">
+        <i class="fas fa-file-excel"></i> Export Excel
+     </a>
+    </div>
+    {% endif %}
+</div>
+<script>
+function exportReport(format) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('export', format);
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}

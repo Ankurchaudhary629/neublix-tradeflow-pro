@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-shopping-cart"></i> Purchase Order: {{ order.po_number }}</h1>
+        <div>
+            <a href="{{ url_for('main.print_purchase_order', id=order.id) }}" 
+               class="btn btn-primary" target="_blank">
+                <i class="fas fa-print"></i> Print PO
+            </a>
+            <a href="{{ url_for('main.edit_purchase_order', id=order.id) }}" 
+               class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit PO
+            </a>
+            <a href="{{ url_for('main.purchase_orders') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+    
+    <!-- Payment Summary Card -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Total Amount</h6>
+                    <h4>₹{{ "%.2f"|format(order.total_amount or 0) }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Paid Amount</h6>
+                    <h4>₹{{ "%.2f"|format(order.paid_amount or 0) }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6>Balance Due</h6>
+                    <h4>₹{{ "%.2f"|format((order.total_amount or 0) - (order.paid_amount or 0)) }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6>Status</h6>
+                    <h4>
+                        <span class="badge bg-{{ 'success' if order.status == 'Paid' else 'warning' if order.status == 'Partial' else 'info' }}">
+                            {{ order.status or 'Draft' }}
+                        </span>
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Card (unchanged) -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Order Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>PO Number:</strong> {{ order.po_number }}</p>
+                    <p><strong>Supplier:</strong> {{ order.supplier_name or 'N/A' }}</p>
+                    <p><strong>PO Date:</strong> {{ order.po_date_str or order.po_date or 'N/A' }}</p>
+                    <p><strong>Expected Delivery:</strong> {{ order.delivery_date_str or order.expected_delivery_date or 'Not specified' }}</p>
+                    <p><strong>Delivery Address:</strong> {{ order.delivery_address or 'Not specified' }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Transport Mode:</strong> {{ order.transport_mode or 'Not specified' }}</p>
+                    <p><strong>Payment Terms:</strong> {{ order.payment_terms or 'Not specified' }}</p>
+                    <p><strong>Currency:</strong> {{ order.currency or 'INR' }}</p>
+                    <p><strong>Total Amount:</strong> ₹{{ "%.2f"|format(order.total_amount or 0) }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-{{ 'success' if order.status == 'Completed' else 'warning' if order.status == 'Pending' else 'info' }}">
+                            {{ order.status or 'Draft' }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+            
+            {% if order.notes %}
+            <div class="mt-3">
+                <p><strong>Notes:</strong></p>
+                <p class="text-muted">{{ order.notes }}</p>
+            </div>
+            {% endif %}
+            
+            {% if order.remarks %}
+            <div class="mt-3">
+                <p><strong>Remarks:</strong></p>
+                <p class="text-muted">{{ order.remarks }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Purchase Order Items -->
+    {% if items %}
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Order Items</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Product Name</th>
+                            <th>Description</th>
+                            <th>HSN Code</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th>Unit Price</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.product_name or 'N/A' }}</td>
+                            <td>{{ item.description or '' }}</td>
+                            <td>{{ item.hsn_code or 'N/A' }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.unit or 'PCS' }}</td>
+                            <td>₹{{ "%.2f"|format(item.unit_price or 0) }}</td>
+                            <td>₹{{ "%.2f"|format(item.amount or 0) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions / Payment Button -->
+    <div class="mt-4">
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#paymentModal">
+            <i class="fas fa-money-bill-wave"></i> Record Payment
+        </button>
+    </div>
+</div>
+
+<!-- Record Payment Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Record Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('main.add_purchase_payment', id=order.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label">Amount *</label>
+                        <input type="number" class="form-control" name="amount" step="0.01" min="0.01" 
+                               max="{{ (order.total_amount or 0) - (order.paid_amount or 0) }}" required>
+                        <small class="text-muted">
+                            Maximum: ₹{{ "%.2f"|format((order.total_amount or 0) - (order.paid_amount or 0)) }}
+                        </small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Date</label>
+                        <input type="date" class="form-control" name="payment_date" value="{{ now.strftime('%Y-%m-%d') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select class="form-control" name="payment_method">
+                            <option value="Cash">Cash</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Online">Online</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reference Number</label>
+                        <input type="text" class="form-control" name="reference_no" placeholder="Cheque/Transaction No.">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" name="notes" rows="2"></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Payment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

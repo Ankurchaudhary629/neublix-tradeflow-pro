@@ -1,0 +1,252 @@
+<!-- templates/includes/navbar.html - FIXED VERSION -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
+            <i class="fas fa-globe"></i> TradeFlow Pro
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                {% if 'user_id' in session %}
+                    <!-- Dashboard -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.dashboard') }}">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    
+                    <!-- Master Data Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="masterDataDropdown" role="button" 
+                           data-bs-toggle="dropdown">
+                            <i class="fas fa-database"></i> Master Data
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('main.employees') }}">
+                                <i class="fas fa-users"></i> Employees
+                            </a></li>
+                            
+                            <li><a class="dropdown-item" href="{{ url_for('main.companies') }}">
+                                <i class="fas fa-building"></i> Companies
+                            </a></li>
+                            
+                            <li><a class="dropdown-item" href="{{ url_for('main.customers') }}">
+                                <i class="fas fa-user-tie"></i> Customers
+                            </a></li>
+                            
+                            <li><a class="dropdown-item" href="{{ url_for('main.suppliers') }}">
+                                <i class="fas fa-truck"></i> Suppliers
+                            </a></li>
+                            <!-- Add after Inventory menu item -->
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="logisticsDropdown" role="button" 
+       data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-shipping-fast"></i> Logistics
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="logisticsDropdown">
+        <li>
+            <a class="dropdown-item" href="{{ url_for('main.logistics_dashboard') }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="{{ url_for('main.add_new_shipment') }}">
+                <i class="fas fa-plus-circle"></i> New Shipment
+            </a>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <a class="dropdown-item" href="#">
+                <i class="fas fa-map-marked-alt"></i> Track Shipment
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="#">
+                <i class="fas fa-file-invoice-dollar"></i> Freight Costs
+            </a>
+        </li>
+    </ul>
+</li>
+
+<!-- In your navbar.html or base.html -->
+{% if menu_permissions.custom_clearance %}
+<li class="nav-item">
+    <a class="nav-link" href="{{ url_for('main.custom_clearance_dashboard') }}">
+        <i class="fas fa-passport"></i> Custom Clearance
+    </a>
+</li>
+{% endif %}
+
+{% if menu_permissions.logistics %}
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="logisticsDropdown" role="button" 
+       data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-shipping-fast"></i> Logistics
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="logisticsDropdown">
+        <li>
+            <a class="dropdown-item" href="{{ url_for('main.logistics_dashboard') }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="{{ url_for('main.add_new_shipment') }}">
+                <i class="fas fa-plus-circle"></i> New Shipment
+            </a>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#trackModal">
+                <i class="fas fa-map-marked-alt"></i> Track Shipment
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="#">
+                <i class="fas fa-file-invoice-dollar"></i> Freight Costs
+            </a>
+        </li>
+    </ul>
+</li>
+{% endif %}
+
+
+                             <!-- ADD INVENTORY HERE -->
+    <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('main.inventory_dashboard') }}">
+            <i class="fas fa-warehouse"></i> Inventory
+        </a>
+    </li>
+                            <li><a class="dropdown-item" href="{{ url_for('main.products') }}">
+                                <i class="fas fa-box"></i> Products
+                            </a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- Transactions Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="transactionsDropdown" role="button" 
+                           data-bs-toggle="dropdown">
+                            <i class="fas fa-exchange-alt"></i> Transactions
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('main.sales_invoices') }}">
+                                <i class="fas fa-file-invoice-dollar"></i> Sales Invoices
+                            </a></li>
+                            
+                            <li><a class="dropdown-item" href="{{ url_for('main.purchase_orders') }}">
+                                <i class="fas fa-shopping-cart"></i> Purchase Orders
+                            </a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- Reports Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="reportsDropdown" role="button" 
+                           data-bs-toggle="dropdown">
+                            <i class="fas fa-chart-bar"></i> Reports
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('main.reports_index') }}">
+                                <i class="fas fa-tachometer-alt"></i> Reports Dashboard
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('main.sales_reports') }}">
+                                <i class="fas fa-chart-line"></i> Sales Reports
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('main.purchase_reports') }}">
+                                <i class="fas fa-chart-pie"></i> Purchase Reports
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('main.accounts_reports') }}">
+                                <i class="fas fa-chart-bar"></i> Accounts Reports
+                            </a></li>
+                        </ul>
+                    </li>
+                {% endif %}
+            </ul>
+            
+            <!-- Right side - User Menu -->
+            <ul class="navbar-nav">
+                {% if 'user_id' in session %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" 
+                           data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> {{ session.get('username', 'User') }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li class="dropdown-header">
+                                <small>Logged in as: {{ session.get('username', 'User') }}</small>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="{{ url_for('main.logout') }}">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.login') }}">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </li>
+                    <!-- Add this to your navbar dropdown or main menu -->
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="inventoryDropdown" role="button" 
+       data-bs-toggle="dropdown">
+        <i class="fas fa-warehouse"></i> Inventory
+    </a>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="{{ url_for('main.inventory_dashboard') }}">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a></li>
+        <li><a class="dropdown-item" href="{{ url_for('main.inventory_items_list') }}">
+            <i class="fas fa-box"></i> All Items
+        </a></li>
+        <li><a class="dropdown-item" href="{{ url_for('main.add_inventory_item') }}">
+            <i class="fas fa-plus-circle"></i> Add Item
+        </a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{{ url_for('main.low_stock_report') }}">
+            <i class="fas fa-exclamation-triangle"></i> Low Stock
+        </a></li>
+        <li><a class="dropdown-item" href="{{ url_for('main.stock_transactions_report') }}">
+            <i class="fas fa-exchange-alt"></i> Transactions
+        </a></li>
+    </ul>
+</li>
+<!-- After Inventory dropdown -->
+{% if menu_permissions.custom_clearance %}
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="customClearanceDropdown" role="button" 
+       data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-passport"></i> Custom Clearance
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="customClearanceDropdown">
+        <li>
+            <a class="dropdown-item" href="{{ url_for('main.custom_clearance_dashboard') }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="{{ url_for('main.add_custom_clearance') }}">
+                <i class="fas fa-plus-circle"></i> New Clearance
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="{{ url_for('main.custom_clearance_list') }}">
+                <i class="fas fa-list"></i> All Clearances
+            </a>
+        </li>
+    </ul>
+</li>
+{% endif %}
+               
+            </ul>
+        </div>
+    </div>
+</nav>

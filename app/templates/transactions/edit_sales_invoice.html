@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Sales Invoice - {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-edit"></i> Edit Invoice: {{ invoice.invoice_number }}</h1>
+        <a href="{{ url_for('main.view_sales_invoice', id=invoice.id) }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Invoice
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('main.edit_sales_invoice', id=invoice.id) }}">
+                <!-- Basic Information -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="customer_id" class="form-label">Customer *</label>
+                            <select class="form-control" id="customer_id" name="customer_id" required>
+                                <option value="">Select Customer</option>
+                                {% for customer in customers %}
+                                <option value="{{ customer.id }}" 
+                                        {% if invoice.customer_id == customer.id %}selected{% endif %}>
+                                    {{ customer.customer_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="invoice_type" class="form-label">Invoice Type</label>
+                            <select class="form-control" id="invoice_type" name="invoice_type">
+                                <option value="Commercial" {% if invoice.invoice_type == 'Commercial' %}selected{% endif %}>Commercial Invoice</option>
+                                <option value="Proforma" {% if invoice.invoice_type == 'Proforma' %}selected{% endif %}>Proforma Invoice</option>
+                                <option value="Tax" {% if invoice.invoice_type == 'Tax' %}selected{% endif %}>Tax Invoice</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dates -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="invoice_date" class="form-label">Invoice Date *</label>
+                            <input type="date" class="form-control" id="invoice_date" name="invoice_date" 
+                                   value="{{ invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="due_date" class="form-label">Due Date</label>
+                            <input type="date" class="form-control" id="due_date" name="due_date" 
+                                   value="{{ invoice.due_date.strftime('%Y-%m-%d') if invoice.due_date else '' }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Shipping Information -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="transport_mode" class="form-label">Transport Mode</label>
+                            <select class="form-control" id="transport_mode" name="transport_mode">
+                                <option value="">Select Mode</option>
+                                <option value="SEA" {% if invoice.transport_mode == 'SEA' %}selected{% endif %}>Sea</option>
+                                <option value="AIR" {% if invoice.transport_mode == 'AIR' %}selected{% endif %}>Air</option>
+                                <option value="ROAD" {% if invoice.transport_mode == 'ROAD' %}selected{% endif %}>Road</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="lr_awb_number" class="form-label">LR/AWB Number</label>
+                            <input type="text" class="form-control" id="lr_awb_number" name="lr_awb_number" 
+                                   value="{{ invoice.lr_awb_number or '' }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ports -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="port_of_loading" class="form-label">Port of Loading</label>
+                            <input type="text" class="form-control" id="port_of_loading" name="port_of_loading" 
+                                   value="{{ invoice.port_of_loading or '' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="port_of_discharge" class="form-label">Port of Discharge</label>
+                            <input type="text" class="form-control" id="port_of_discharge" name="port_of_discharge" 
+                                   value="{{ invoice.port_of_discharge or '' }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Terms -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="shipping_terms" class="form-label">Shipping Terms</label>
+                            <input type="text" class="form-control" id="shipping_terms" name="shipping_terms" 
+                                   value="{{ invoice.shipping_terms or '' }}" placeholder="e.g., FOB, CIF, etc.">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="payment_terms" class="form-label">Payment Terms</label>
+                            <input type="text" class="form-control" id="payment_terms" name="payment_terms" 
+                                   value="{{ invoice.payment_terms or '' }}" placeholder="e.g., 100% Advance, Net 30, etc.">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Financial -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="currency" class="form-label">Currency</label>
+                            <select class="form-control" id="currency" name="currency">
+                                <option value="INR" {% if invoice.currency == 'INR' %}selected{% endif %}>INR (₹)</option>
+                                <option value="USD" {% if invoice.currency == 'USD' %}selected{% endif %}>USD ($)</option>
+                                <option value="EUR" {% if invoice.currency == 'EUR' %}selected{% endif %}>EUR (€)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="total_amount" class="form-label">Total Amount</label>
+                            <input type="number" class="form-control" id="total_amount" name="total_amount" 
+                                   value="{{ invoice.total_amount or 0 }}" step="0.01" min="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status and Notes -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-control" id="status" name="status">
+                                <option value="Draft" {% if invoice.status == 'Draft' %}selected{% endif %}>Draft</option>
+                                <option value="Sent" {% if invoice.status == 'Sent' %}selected{% endif %}>Sent</option>
+                                <option value="Paid" {% if invoice.status == 'Paid' %}selected{% endif %}>Paid</option>
+                                <option value="Cancelled" {% if invoice.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3">{{ invoice.notes or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Submit Buttons -->
+                <div class="d-flex gap-2">
+                    <button type="submit" name="action" value="save_draft" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <a href="{{ url_for('main.sales_invoices') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

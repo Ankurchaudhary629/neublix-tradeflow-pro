@@ -1,0 +1,47 @@
+<!-- templates/admin/backup.html -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-database"></i> Database Backups</h5>
+    </div>
+    <div class="card-body">
+        <button class="btn btn-primary mb-3" onclick="createBackup()">
+            <i class="fas fa-save"></i> Create Backup Now
+        </button>
+        
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Backup File</th>
+                        <th>Size</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for backup in backups %}
+                    <tr>
+                        <td>{{ backup.filename }}</td>
+                        <td>{{ backup.size|filesizeformat }}</td>
+                        <td>{{ backup.created_at|datetime_format }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-success" 
+                                    onclick="downloadBackup('{{ backup.filename }}')">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" 
+                                    onclick="deleteBackup('{{ backup.filename }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" 
+                                    onclick="restoreBackup('{{ backup.filename }}')">
+                                <i class="fas fa-redo"></i> Restore
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

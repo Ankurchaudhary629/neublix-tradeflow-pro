@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Custom Clearance{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-edit"></i> Edit Custom Clearance
+            {% if clearance.shipping_bill_number %}
+            <small class="text-muted">SB: {{ clearance.shipping_bill_number }}</small>
+            {% endif %}
+        </h1>
+        <div>
+            <a href="{{ url_for('main.view_custom_clearance', id=clearance.id) }}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Back to View
+            </a>
+            <a href="{{ url_for('main.custom_clearance_list') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-list"></i> All Clearances
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Edit Custom Clearance Information</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('main.edit_custom_clearance', id=clearance.id) }}">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary mb-3"><i class="fas fa-info-circle"></i> Basic Information</h6>
+                        
+                        <div class="mb-3">
+                            <label for="clearance_type" class="form-label">Clearance Type *</label>
+                            <select class="form-control" id="clearance_type" name="clearance_type" required>
+                                <option value="Import" {% if clearance.clearance_type == 'Import' %}selected{% endif %}>Import</option>
+                                <option value="Export" {% if clearance.clearance_type == 'Export' %}selected{% endif %}>Export</option>
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="invoice_id" class="form-label">Sales Invoice (Optional)</label>
+                                    <select class="form-control" id="invoice_id" name="invoice_id">
+                                        <option value="">-- Select Invoice --</option>
+                                        {% for invoice in sales_invoices %}
+                                        <option value="{{ invoice.id }}" 
+                                                {% if clearance.related_invoice_id == invoice.id %}selected{% endif %}>
+                                            {{ invoice.invoice_number }} 
+                                            (₹{{ "%.2f"|format(invoice.total_amount or 0) }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="purchase_order_id" class="form-label">Purchase Order (Optional)</label>
+                                    <select class="form-control" id="purchase_order_id" name="purchase_order_id">
+                                        <option value="">-- Select PO --</option>
+                                        {% for po in purchase_orders %}
+                                        <option value="{{ po.id }}" 
+                                                {% if clearance.related_po_id == po.id %}selected{% endif %}>
+                                            {{ po.po_number }} 
+                                            (₹{{ "%.2f"|format(po.total_amount or 0) }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-file-alt"></i> Document Numbers</h6>
+                        
+                        <div class="mb-3">
+                            <label for="declaration_number" class="form-label">Declaration Number</label>
+                            <input type="text" class="form-control" id="declaration_number" 
+                                   name="declaration_number" placeholder="Customs declaration number"
+                                   value="{{ clearance.declaration_number or '' }}">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="shipping_bill_number" class="form-label">Shipping Bill No. *</label>
+                                    <input type="text" class="form-control" id="shipping_bill_number" 
+                                           name="shipping_bill_number" placeholder="Shipping bill number" required
+                                           value="{{ clearance.shipping_bill_number or '' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="bill_of_entry" class="form-label">Bill of Entry</label>
+                                    <input type="text" class="form-control" id="bill_of_entry" 
+                                           name="bill_of_entry" placeholder="Bill of entry number"
+                                           value="{{ clearance.bill_of_entry or '' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bill_of_lading" class="form-label">Bill of Lading/Airway Bill</label>
+                            <input type="text" class="form-control" id="bill_of_lading" 
+                                   name="bill_of_lading" placeholder="Bill of lading number"
+                                   value="{{ clearance.bill_of_lading or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="text-primary mb-3"><i class="fas fa-map-marker-alt"></i> Shipping Details</h6>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="port_of_loading" class="form-label">Port of Loading</label>
+                                    <input type="text" class="form-control" id="port_of_loading" 
+                                           name="port_of_loading" placeholder="e.g., Mumbai Port"
+                                           value="{{ clearance.port_of_loading or '' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="port_of_discharge" class="form-label">Port of Discharge</label>
+                                    <input type="text" class="form-control" id="port_of_discharge" 
+                                           name="port_of_discharge" placeholder="e.g., Chennai Port"
+                                           value="{{ clearance.port_of_discharge or '' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="incoterms" class="form-label">Incoterms</label>
+                            <select class="form-control" id="incoterms" name="incoterms">
+                                <option value="">-- Select Incoterm --</option>
+                                <option value="EXW" {% if clearance.incoterms == 'EXW' %}selected{% endif %}>EXW - Ex Works</option>
+                                <option value="FOB" {% if clearance.incoterms == 'FOB' %}selected{% endif %}>FOB - Free On Board</option>
+                                <option value="CIF" {% if clearance.incoterms == 'CIF' %}selected{% endif %}>CIF - Cost, Insurance & Freight</option>
+                                <option value="DAP" {% if clearance.incoterms == 'DAP' %}selected{% endif %}>DAP - Delivered At Place</option>
+                                <option value="DDP" {% if clearance.incoterms == 'DDP' %}selected{% endif %}>DDP - Delivered Duty Paid</option>
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="vessel_flight_name" class="form-label">Vessel/Flight Name</label>
+                                    <input type="text" class="form-control" id="vessel_flight_name" 
+                                           name="vessel_flight_name" placeholder="e.g., MSC Maria"
+                                           value="{{ clearance.vessel_flight_name or '' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="vessel_flight_number" class="form-label">Vessel/Flight No.</label>
+                                    <input type="text" class="form-control" id="vessel_flight_number" 
+                                           name="vessel_flight_number" placeholder="e.g., V.1234"
+                                           value="{{ clearance.vessel_flight_number or '' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="arrival_date" class="form-label">Arrival Date (Filed Date)</label>
+                                    <input type="date" class="form-control" id="arrival_date" name="arrival_date"
+                                           value="{{ clearance.filed_date.strftime('%Y-%m-%d') if clearance.filed_date else '' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="clearance_date" class="form-label">Clearance Date</label>
+                                    <input type="date" class="form-control" id="clearance_date" name="clearance_date"
+                                           value="{{ clearance.clearance_date.strftime('%Y-%m-%d') if clearance.clearance_date else '' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="expected_clearance_date" class="form-label">Expected Clearance Date</label>
+                                    <input type="date" class="form-control" id="expected_clearance_date" name="expected_clearance_date"
+                                           value="{{ clearance.expected_clearance_date.strftime('%Y-%m-%d') if clearance.expected_clearance_date else '' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-calculator"></i> International Duty Calculation</h6>
+                        
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="custom_duty_amount" class="form-label">Custom Duty (₹)</label>
+                                    <input type="number" step="0.01" class="form-control" id="custom_duty_amount" 
+                                           name="custom_duty_amount" value="{{ "%.2f"|format(clearance.custom_duty or 0) }}" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="igst_amount" class="form-label">IGST (₹) *</label>
+                                    <input type="number" step="0.01" class="form-control" id="igst_amount" 
+                                           name="igst_amount" value="{{ "%.2f"|format(clearance.igst_amount or 0) }}" min="0" required>
+                                    <small class="text-muted">Integrated GST for imports</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="cess_amount" class="form-label">CESS (₹) *</label>
+                                    <input type="number" step="0.01" class="form-control" id="cess_amount" 
+                                           name="cess_amount" value="{{ "%.2f"|format(clearance.cess_amount or 0) }}" min="0" required>
+                                    <small class="text-muted">Compensation CESS</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="other_charges" class="form-label">Other Charges (₹)</label>
+                                    <input type="number" step="0.01" class="form-control" id="other_charges" 
+                                           name="other_charges" value="{{ "%.2f"|format(clearance.other_charges or 0) }}" min="0">
+                                    <small class="text-muted">Port fees, handling, etc.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-light mb-3">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between">
+                                    <strong>Total Duty Payable:</strong>
+                                    <strong id="total_duty_display">
+                                        ₹{{ "%.2f"|format((clearance.custom_duty or 0) + (clearance.igst_amount or 0) + (clearance.cess_amount or 0) + (clearance.other_charges or 0)) }}
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h6 class="text-primary mb-3"><i class="fas fa-user-tie"></i> Custom Agent Details</h6>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="custom_agent_name" class="form-label">Agent Name</label>
+                                    <input type="text" class="form-control" id="custom_agent_name" 
+                                           name="custom_agent_name" placeholder="Custom agent name"
+                                           value="{{ clearance.custom_agent or '' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="custom_agent_license" class="form-label">License Number *</label>
+                                    <input type="text" class="form-control" id="custom_agent_license" 
+                                           name="custom_agent_license" placeholder="Customs agent license number"
+                                           value="{{ clearance.custom_agent_license or '' }}">
+                                    <small class="text-muted">Required for international shipments</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="custom_agent_contact" class="form-label">Contact Number</label>
+                                    <input type="text" class="form-control" id="custom_agent_contact" 
+                                           name="custom_agent_contact" placeholder="Agent contact number"
+                                           value="{{ clearance.agent_contact or '' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="custom_agent_email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="custom_agent_email" 
+                                   name="custom_agent_email" placeholder="Agent email"
+                                   value="{{ clearance.agent_email or '' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-control" id="status" name="status">
+                                <option value="Pending" {% if clearance.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="In Progress" {% if clearance.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Completed" {% if clearance.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                <option value="Delayed" {% if clearance.status == 'Delayed' %}selected{% endif %}>Delayed</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                      placeholder="Any additional notes...">{{ clearance.notes or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <a href="{{ url_for('main.view_custom_clearance', id=clearance.id) }}" 
+                                   class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                <a href="{{ url_for('main.custom_clearance_list') }}" 
+                                   class="btn btn-outline-secondary ms-2">
+                                    <i class="fas fa-list"></i> Back to List
+                                </a>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Update Clearance
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Calculate total duty
+function calculateTotalDuty() {
+    const customDuty = parseFloat(document.getElementById('custom_duty_amount').value) || 0;
+    const igst = parseFloat(document.getElementById('igst_amount').value) || 0;
+    const cess = parseFloat(document.getElementById('cess_amount').value) || 0;
+    const other = parseFloat(document.getElementById('other_charges').value) || 0;
+    const total = customDuty + igst + cess + other;
+    document.getElementById('total_duty_display').textContent = '₹' + total.toFixed(2);
+}
+
+// Add event listeners
+['custom_duty_amount', 'igst_amount', 'cess_amount', 'other_charges'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+        element.addEventListener('input', calculateTotalDuty);
+    }
+});
+
+// Calculate on page load
+document.addEventListener('DOMContentLoaded', calculateTotalDuty);
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const shippingBill = document.getElementById('shipping_bill_number').value;
+    const igst = document.getElementById('igst_amount').value;
+    const cess = document.getElementById('cess_amount').value;
+    
+    if (!shippingBill.trim()) {
+        alert('Shipping Bill Number is required');
+        e.preventDefault();
+        return false;
+    }
+    
+    if (!igst || parseFloat(igst) < 0) {
+        alert('Please enter a valid IGST amount (0 or more)');
+        e.preventDefault();
+        return false;
+    }
+    
+    if (!cess || parseFloat(cess) < 0) {
+        alert('Please enter a valid CESS amount (0 or more)');
+        e.preventDefault();
+        return false;
+    }
+    
+    return true;
+});
+</script>
+{% endblock %}

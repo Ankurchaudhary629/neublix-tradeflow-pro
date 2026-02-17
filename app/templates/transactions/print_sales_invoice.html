@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commercial Invoice - {{ invoice.invoice_number }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; font-size: 11px; color: #000; margin: 0; padding: 12px; }
+        @media print {
+            body { padding: 0; }
+            .no-print { display: none !important; }
+        }
+        .copy-for {
+            text-align: center; font-weight: bold; font-size: 14px; margin-bottom: 10px;
+            padding: 8px; border: 2px solid #000;
+        }
+        .copy-for.customer { background: #e8f4fc; }
+        .copy-for.bank { background: #fff3e0; }
+        .copy-for.customer_clearance { background: #e8f5e9; }
+        h1 { text-align: center; font-size: 18px; margin: 0 0 12px 0; text-decoration: underline; }
+        .row { display: flex; flex-wrap: wrap; margin: 0 -6px; }
+        .col-6 { flex: 0 0 50%; padding: 0 6px; }
+        .section { margin-bottom: 10px; }
+        .section-title { font-weight: bold; margin-bottom: 4px; }
+        .border-box { border: 1px solid #000; padding: 6px; min-height: 38px; }
+        .shipping-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 10px; }
+        .shipping-table th, .shipping-table td { border: 1px solid #000; padding: 4px 6px; text-align: left; }
+        .shipping-table th { background: #f5f5f5; font-weight: bold; }
+        .goods-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+        .goods-table th, .goods-table td { border: 1px solid #000; padding: 4px 6px; }
+        .goods-table th { background: #f5f5f5; font-weight: bold; }
+        .goods-table .col-desc { width: 30%; }
+        .goods-table .col-qty, .goods-table .col-rate, .goods-table .col-amt { width: 10%; text-align: right; }
+        .goods-table .col-batch { width: 12%; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 6px; }
+        .mt-2 { margin-top: 12px; }
+        .declaration { margin-top: 10px; font-size: 10px; }
+        .signature-block { margin-top: 24px; text-align: right; }
+        .amount-words { font-weight: bold; margin-top: 4px; }
+        .bank-details { margin-top: 8px; font-size: 10px; }
+        .notes-box { border: 1px solid #000; padding: 8px; margin-top: 10px; font-size: 10px; }
+        .batch-details { margin-top: 10px; border-top: 1px dashed #aaa; padding-top: 6px; font-size: 9px; }
+        .batch-details table { width: 100%; border-collapse: collapse; }
+        .batch-details td { padding: 2px 4px; border: none; }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom: 12px;">
+        <a href="{{ url_for('main.view_sales_invoice', id=invoice.id) }}">&larr; Back to Invoice</a>
+        &nbsp;|&nbsp;
+        <button onclick="window.print()">Print this page</button>
+        &nbsp;|&nbsp;
+        Copy for: 
+        <select onchange="window.location.href='?copy_for=' + this.value">
+            <option value="customer" {% if copy_for == 'customer' %}selected{% endif %}>Customer</option>
+            <option value="bank" {% if copy_for == 'bank' %}selected{% endif %}>Bank</option>
+            <option value="customer_clearance" {% if copy_for == 'customer_clearance' %}selected{% endif %}>Customs</option>
+        </select>
+    </div>
+
+    <div class="copy-for {{ copy_for }}">
+        {% if copy_for == 'customer' %}
+        CUSTOMER COPY
+        {% elif copy_for == 'bank' %}
+        BANK COPY - FOR NEGOTIATION
+        {% else %}
+        CUSTOMER CLEARANCE COPY - FOR CUSTOMS
+        {% endif %}
+    </div>
+
+    <h1>COMMERCIAL INVOICE</h1>
+
+    <div class="row">
+        <div class="col-6">
+            <div class="section">
+                <div class="section-title">SHIPPER / MANUFACTURER / EXPORTER</div>
+                <div class="border-box">
+                    {% if company %}
+                    <strong>{{ company.company_name or 'ZEON PHARMA INDUSTRIES [I] PVT. LTD.' }}</strong><br>
+                    {{ company.address_line1 or 'PLOT NO. 128, UDYOG NAGAR' }}<br>
+                    {% if company.address_line2 %}{{ company.address_line2 }}<br>{% endif %}
+                    {{ company.city or 'NAVI MUMBAI' }} - {{ company.postal_code or '400701' }}<br>
+                    {{ company.state or 'MAHARASHTRA' }}, {{ company.country or 'INDIA' }}<br>
+                    GST NO: {{ company.gst_number or '27AACCZ0003H1ZQ' }}
+                    {% else %}
+                    <strong>ZEON PHARMA INDUSTRIES [I] PVT. LTD.</strong><br>
+                    PLOT NO. 128, UDYOG NAGAR<br>
+                    SECTOR - 25, TALAVALI-GHANSOLI<br>
+                    NAVI MUMBAI - 400701<br>
+                    MAHARASHTRA, INDIA<br>
+                    GST NO: 27AACCZ0003H1ZQ
+                    {% endif %}
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-title">CONSIGNEE</div>
+                <div class="border-box">
+                    <strong>{{ invoice.customer_name or 'M/S. CUSTOMER NAME' }}</strong><br>
+                    {% if invoice.customer_code %}Code: {{ invoice.customer_code }}<br>{% endif %}
+                    {{ invoice.c_address_line1 or 'ADDRESS LINE 1' }}<br>
+                    {% if invoice.c_address_line2 %}{{ invoice.c_address_line2 }}<br>{% endif %}
+                    {{ invoice.c_city or 'CITY' }}{% if invoice.c_state %}, {{ invoice.c_state }}{% endif %}<br>
+                    {% if invoice.c_postal_code %}Postal Code: {{ invoice.c_postal_code }}<br>{% endif %}
+                    Country: {{ invoice.c_country or '' }}<br>   <!-- removed hardcoded 'COUNTRY' -->
+                    {% if invoice.c_gst_number %}GST: {{ invoice.c_gst_number }}<br>{% endif %}
+                    {% if invoice.c_contact_person %}Contact: {{ invoice.c_contact_person }}<br>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="row">
+                <div class="col-6">
+                    <div class="section">
+                        <div class="section-title">INVOICE NO.</div>
+                        <div class="border-box"><strong>{{ invoice.invoice_number }}</strong></div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="section">
+                        <div class="section-title">INVOICE DATE</div>
+                        <div class="border-box">{{ invoice.invoice_date_str }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <div class="section">
+                        <div class="section-title">P.O. REFERENCE</div>
+                        <div class="border-box">{{ invoice.po_reference or 'N/A' }}</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="section">
+                        <div class="section-title">DUE DATE</div>
+                        <div class="border-box">{{ invoice.due_date_str or invoice.invoice_date_str }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-title">OTHER REFERENCES</div>
+                <div class="border-box">
+                    {% if copy_for == 'customer_clearance' %}
+                    {% if invoice.hs_code %}HS CODE: {{ invoice.hs_code }}<br>{% endif %}
+                    {% if invoice.shipping_bill_number %}SHIPPING BILL: {{ invoice.shipping_bill_number }}<br>{% endif %}
+                    {% if invoice.bill_of_lading %}B/L NO: {{ invoice.bill_of_lading }}<br>{% endif %}
+                    {% if invoice.declaration_number %}DECLARATION: {{ invoice.declaration_number }}{% endif %}
+                    {% else %}
+                    {{ invoice.notes or '' }}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-title">NOTIFY PARTY</div>
+                <div class="border-box">
+                    {{ invoice.c_contact_person or 'SAME AS CONSIGNEE' }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <table class="shipping-table">
+        <tr>
+            <th>PRE-CARRIAGE BY</th>
+            <th>PLACE OF RECEIPT</th>
+            <th>COUNTRY OF ORIGIN</th>
+        </tr>
+        <tr>
+            <td>{{ invoice.transport_mode or 'SEA' }}</td>
+            <td></td>  <!-- removed hardcoded "FACTORY PREMISES" -->
+            <td><strong>INDIA</strong></td>
+        </tr>
+        <tr>
+            <th>VESSEL/FLIGHT NO.</th>
+            <th>PORT OF LOADING</th>
+            <th>COUNTRY OF DESTINATION</th>
+        </tr>
+        <tr>
+            <td>{{ invoice.vessel_flight_number or invoice.lr_awb_number or '—' }}</td>
+            <td>{{ invoice.port_of_loading or 'MUMBAI, INDIA' }}</td>
+            <td>{{ invoice.c_country or '—' }}</td>
+        </tr>
+        <tr>
+            <th>PORT OF DISCHARGE</th>
+            <th>FINAL DESTINATION</th>
+            <th>TERMS OF DELIVERY / PAYMENT</th>
+        </tr>
+        <tr>
+            <td>{{ invoice.port_of_discharge or '—' }}</td>
+            <td>{{ invoice.port_of_discharge or invoice.c_country or '—' }}</td>
+            <td>
+                {{ invoice.shipping_terms or 'FOB' }}<br>
+                {{ invoice.payment_terms or '—' }}<br>
+                Currency: {{ invoice.currency or 'USD' }}
+            </td>
+        </tr>
+    </table>
+
+    <table class="goods-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>HSN</th>
+                <th>DESCRIPTION</th>
+                <th>BATCH</th>
+                <th>MFG</th>
+                <th>EXP</th>
+                <th>QTY</th>
+                <th>UNIT</th>
+                <th>PRICE</th>
+                <th>AMOUNT</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td class="text-center">{{ loop.index }}</td>
+                <td>{{ item.hsn_code or '—' }}</td>
+                <td>
+                    <strong>{{ item.description }}</strong><br>
+                    <small>{{ item.description }}</small>
+                </td>
+                <td>{{ item.batch_number or '—' }}</td>
+                <td>{{ item.mfg_date or '' }}</td>
+                <td>{{ item.expiry_date or '' }}</td>
+                <td class="text-right">{{ "%.3f"|format(item.quantity) }}</td>
+                <td>{{ item.unit or 'KGS' }}</td>
+                <td class="text-right">{{ invoice.currency or 'USD' }} {{ "%.2f"|format(item.unit_price) }}</td>
+                <td class="text-right">{{ invoice.currency or 'USD' }} {{ "%.2f"|format(item.amount) }}</td>
+            </tr>
+            {% if item.net_weight or item.gross_weight %}
+            <tr style="background: #f9f9f9;">
+                <td colspan="10" style="padding-left: 30px;">
+                    <small>Net: {{ item.net_weight or '—' }} kg | Gross: {{ item.gross_weight or '—' }} kg</small>
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+            {% if not items %}
+            <tr>
+                <td class="text-center">1</td>
+                <td>2933.4950</td>
+                <td>
+                    <strong>PHARMACEUTICAL RAW MATERIAL</strong><br>
+                    <small>AS PER SPECIFICATION</small>
+                </td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td class="text-right">0.000</td>
+                <td>KGS</td>
+                <td class="text-right">USD 0.00</td>
+                <td class="text-right">USD 0.00</td>
+            </tr>
+            {% endif %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="8" class="text-right"><strong>SUB TOTAL:</strong></td>
+                <td colspan="2" class="text-right"><strong>{{ invoice.currency or 'USD' }} {{ "%.2f"|format(invoice.subtotal or invoice.total_amount or 0) }}</strong></td>
+            </tr>
+            {% if invoice.tax_amount %}
+            <tr>
+                <td colspan="8" class="text-right"><strong>TAX:</strong></td>
+                <td colspan="2" class="text-right"><strong>{{ invoice.currency }} {{ "%.2f"|format(invoice.tax_amount) }}</strong></td>
+            </tr>
+            {% endif %}
+            <tr>
+                <td colspan="8" class="text-right"><strong>TOTAL:</strong></td>
+                <td colspan="2" class="text-right"><strong>{{ invoice.currency or 'USD' }} {{ "%.2f"|format(invoice.total_amount or 0) }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="row">
+        <div class="col-6">
+            {% if copy_for == 'bank' %}
+            <div class="bank-details">
+                <strong>BANK DETAILS FOR PAYMENT:</strong><br>
+                <strong>BENEFICIARY:</strong> {{ company.company_name if company else 'ZEON PHARMA INDUSTRIES [I] PVT. LTD.' }}<br>
+                {% if company %}
+                <strong>BANK NAME:</strong> {{ company.bank_name or '—' }}<br>
+                <strong>A/C NO.:</strong> {{ company.account_number or '—' }}<br>
+                <strong>IFSC CODE:</strong> {{ company.ifsc_code or '—' }}<br>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-6 text-right">
+            <div class="mt-2">
+                <strong>AMOUNT CHARGEABLE (IN WORDS):</strong><br>
+                <span class="amount-words">{{ invoice.amount_in_words or 'ZERO' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="notes-box">
+        <strong>NOTES & TERMS:</strong><br>
+        1. ALL GOODS ARE OF INDIAN ORIGIN.<br>
+        2. QUALITY AS PER CERTIFICATE OF ANALYSIS.<br>
+        3. PACKING: STANDARD EXPORT PACKING.<br>
+        4. {{ invoice.notes or 'NO ADDITIONAL NOTES' }}
+    </div>
+
+    <div class="declaration">
+        <strong>DECLARATION:</strong><br>
+        WE HEREBY CERTIFY THAT THIS INVOICE SHOWS THE ACTUAL PRICE OF THE GOODS DESCRIBED, THAT NO OTHER INVOICE HAS BEEN OR WILL BE ISSUED, AND THAT ALL PARTICULARS ARE TRUE AND CORRECT. WE DECLARE THAT THE GOODS ARE OF INDIAN ORIGIN.
+    </div>
+
+    <div class="signature-block">
+        <strong>For {{ company.company_name if company else 'ZEON PHARMA INDUSTRIES [I] PVT. LTD.' }}</strong><br>
+        <br>
+        Authorised Signatory<br>
+        <br>
+        <br>
+        _________________________
+    </div>
+
+    <script>
+        window.onload = function() {
+            if (window.location.search.indexOf('print=1') !== -1) {
+                window.print();
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Order - {{ po.po_number }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; font-size: 12px; color: #000; margin: 0; padding: 15px; }
+        @media print {
+            body { padding: 10px; }
+            .no-print { display: none !important; }
+        }
+        .header { text-align: center; margin-bottom: 20px; }
+        .header h1 { font-size: 24px; margin: 5px 0; text-decoration: underline; }
+        .header h2 { font-size: 18px; margin: 5px 0; color: #333; }
+        .company-name { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+        .section { margin-bottom: 15px; }
+        .section-title { font-weight: bold; margin-bottom: 5px; text-decoration: underline; }
+        .border-box { border: 1px solid #000; padding: 8px; min-height: 40px; }
+        .two-column { display: flex; gap: 20px; margin-bottom: 15px; }
+        .two-column > div { flex: 1; }
+        .three-column { display: flex; gap: 15px; margin-bottom: 15px; }
+        .three-column > div { flex: 1; }
+        .po-details { background: #f5f5f5; padding: 10px; border: 1px solid #ccc; margin-bottom: 15px; }
+        .po-details table { width: 100%; }
+        .po-details td { padding: 3px 0; }
+        .po-details .label { font-weight: bold; width: 120px; }
+        .items-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .items-table th, .items-table td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+        .items-table th { background: #f0f0f0; font-weight: bold; }
+        .items-table .text-right { text-align: right; }
+        .items-table .text-center { text-align: center; }
+        .totals-table { width: 300px; margin-left: auto; border-collapse: collapse; }
+        .totals-table td { padding: 4px 8px; border: 1px solid #000; }
+        .totals-table .label { font-weight: bold; }
+        .totals-table .amount { text-align: right; }
+        .remarks-box { border: 1px solid #000; padding: 10px; margin: 15px 0; background: #f9f9f9; }
+        .footer-section { margin-top: 30px; }
+        .signature-area { margin-top: 40px; }
+        .signature-box { display: inline-block; width: 300px; text-align: center; }
+        .signature-box div { margin-top: 40px; border-top: 1px solid #000; padding-top: 5px; }
+        .terms-box { border: 1px solid #000; padding: 10px; margin: 15px 0; font-size: 11px; }
+        .shipping-marks { border: 1px solid #000; padding: 10px; margin: 15px 0; }
+        .shipping-marks table { width: 100%; border-collapse: collapse; }
+        .shipping-marks td { padding: 3px; border-bottom: 1px solid #ddd; }
+        .batch-details { margin-top: 15px; border-top: 1px solid #000; padding-top: 10px; }
+        .batch-details table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        .batch-details th, .batch-details td { border: 1px solid #ccc; padding: 4px; text-align: left; font-size: 10px; }
+        .batch-details th { background: #f0f0f0; }
+        .page-break { page-break-before: always; }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom: 15px;">
+        <a href="javascript:history.back()"></a>
+        <button onclick="window.print()">Print this page</button>
+    </div>
+    <a href="{{ url_for('main.dashboard') }}" class="back-link mb-3 d-inline-block">
+            <i class="fas fa-arrow-left me-1"></i> &larr; Back to Dashboard
+    </a>
+
+    <div class="header">
+        <h1>PURCHASE ORDER</h1>
+        <div class="company-name">{{ company.company_name or 'ZEON-HEALTH INDUSTRIES' }}</div>
+    </div>
+
+    <div class="two-column">
+        <div class="section">
+            <div class="section-title">Billing Address:</div>
+            <div class="border-box">
+                <strong>{{ company.company_name or 'ZEON-HEALTH INDUSTRIES' }}</strong><br>
+                {{ company.address_line1 or '101, SAI SIDDHI BLDG., SECTOR-3,' }}<br>
+                {{ company.address_line2 or 'NEAR AIROLI BUS DEPOT, AIROLI,' }}<br>
+                {{ company.city or 'NAVI MUMBAI' }}{% if company.postal_code %} - {{ company.postal_code }}{% endif %},<br>
+                {{ company.state or 'MAHARASHTRA' }}, {{ company.country or 'INDIA' }}<br>
+                {% if company.iec_code %}IEC NO: {{ company.iec_code }}{% endif %}
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Mfg. / Supplier's Name & Address</div>
+            <div class="border-box">
+                {% if po.s_contact_person %}{{ po.s_contact_person }}<br>{% endif %}
+                <strong>{{ po.supplier_name or 'SREEKARA ORGANICS' }}</strong><br>
+                {{ po.s_address_line1 or 'PLOT NO 159/A/1.S.V.CO-OP.IND ESTATE' }}<br>
+                {{ po.s_address_line2 or 'IDA BOLLARAM, JINNARAM MDL,' }}<br>
+                {{ po.s_city or 'SANGAREDDY DIST' }}{% if po.s_state %}, {{ po.s_state }}{% endif %}{% if po.s_postal_code %} - {{ po.s_postal_code }}{% endif %}<br>
+                {% if po.s_phone %}Phone: {{ po.s_phone }}{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Delivery Address</div>
+        <div class="border-box">
+            {% if company.contact_person %}
+                <strong>KIND ATTN: {{ company.contact_person }}</strong><br>
+            {% endif %}
+            <strong>{{ company.company_name or 'ZEON-HEALTH INDUSTRIES' }}</strong><br>
+            {{ company.address_line1 or 'PLOT NO 126, UDYOG NAGAR' }}<br>
+            {% if company.address_line2 %}{{ company.address_line2 }}<br>{% endif %}
+            {{ company.city or 'NAVI MUMBAI' }}{% if company.state %}, {{ company.state }}{% endif %}{% if company.postal_code %} - {{ company.postal_code }}{% endif %}<br>
+            {% if company.phone %}PHONE: {{ company.phone }}{% endif %}
+        </div>
+    </div>
+
+    <div class="po-details">
+        <table>
+            <tr>
+                <td class="label">Order No. :</td>
+                <td><strong>{{ po.po_number or 'ZPI/PO/048/24-25' }}</strong></td>
+                <td class="label">Date :</td>
+                <td>{{ po.po_date_str or '05.07.2024' }}</td>
+            </tr>
+            <tr>
+                <td class="label">Issued by :</td>
+                <td>Purchase Department</td>
+                <td class="label">Mode Of Dispatch</td>
+                <td>{{ po.transport_mode or 'ROAD' }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="remarks-box">
+        <strong>Remarks:</strong><br>
+        {{ po.remarks|replace('\n', '<br>')|safe or 'PL SIGN & EMAIL BACK YOUR CONFIRMATION IMMEDIATELY<br>OTHERWISE WE UNDERSTAND THAT THE ORDER IS UNDER STOOD & ACCEPTED.<br><br>Any rejections on basis of quality if proved by the customer will be on your account.' }}
+    </div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th style="width: 5%;">Sr. No.</th>
+                <th style="width: 30%;">Particulars</th>
+                <th style="width: 15%;">Qty. (Net Wt. in Kgs./Gms)</th>
+                <th style="width: 15%;">Rate/kg FOR Mumbai</th>
+                <th style="width: 15%;">Delivery Date (REMARKS)</th>
+                <th style="width: 20%;" class="text-right">Amount in Rupees</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td class="text-center">{{ loop.index }}</td>
+                <td><strong>{{ item.product_name }}</strong><br>
+                    <small>Batch: {{ item.batch_number or '' }} | Mfg: {{ item.mfg_date or '' }} | Exp: {{ item.expiry_date or '' }}</small>
+                </td>
+                <td class="text-center">{{ "%.0f"|format(item.quantity) }} {{ item.unit }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.unit_price) }}</td>
+                <td>{{ po.delivery_date_str or 'IMMEDIATE' }}</td>
+                <td class="text-right">{{ "{:,.2f}".format(item.amount) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals-table">
+        <tr>
+            <td class="label">Net Amount</td>
+            <td class="amount">{{ "{:,.2f}".format(items[0].amount if items else 115000) }}</td>
+        </tr>
+        <tr>
+            <td class="label">IGST 18%</td>
+            <td class="amount">{{ "{:,.2f}".format((items[0].amount * 0.18) if items else 20700) }}</td>
+        </tr>
+        <tr>
+            <td class="label" style="font-weight: bold;">Total Amount</td>
+            <td class="amount" style="font-weight: bold;">{{ po.grand_total or '1,35,700.00' }}</td>
+        </tr>
+    </table>
+
+    <div class="section">
+        <div class="section-title">Rupees : {{ po.amount_in_words or 'ONE LAKH THIRTY FIVE THOUSAND SEVEN HUNDRED ONLY' }}</div>
+    </div>
+
+    <div class="two-column">
+        <div class="section">
+            <div class="section-title">Packing</div>
+            <div class="border-box" style="height: 60px;">
+                EXPORT WORTHY
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-title">Inspection</div>
+            <div class="border-box" style="height: 60px;">
+                <!-- Empty for signature -->
+            </div>
+        </div>
+    </div>
+
+    <div class="terms-box">
+        <strong>Documents to be furnished by us:</strong><br>
+        1) Transport L/R Copy<br>
+        2) Tax Invoice<br>
+        3) 50 GRMS Sample<br>
+        4) Mfg. Licence Including approved Product List
+    </div>
+
+    <!-- Batch Details Section (Dynamic per item) -->
+    <div class="batch-details">
+        <strong>Shipping Marks / Batch Details:</strong>
+        {% if items %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Batch No.</th>
+                    <th>Mfg. Date</th>
+                    <th>Expiry Date</th>
+                    <th>Net Wt. (kg)</th>
+                    <th>Gross Wt. (kg)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.batch_number or '—' }}</td>
+                    <td>{{ item.mfg_date or '—' }}</td>
+                    <td>{{ item.expiry_date or '—' }}</td>
+                    <td>{{ item.net_weight or '—' }}</td>
+                    <td>{{ item.gross_weight or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No batch details available.</p>
+        {% endif %}
+    </div>
+
+    <div class="signature-area">
+        <div style="display: flex; justify-content: space-between;">
+            <div class="signature-box">
+                <strong>For {{ company.company_name or 'ZEON-HEALTH INDUSTRIES' }}</strong>
+                <div>Authorised Signatory</div>
+            </div>
+            
+            <div class="signature-box">
+                <strong>For {{ po.supplier_name or 'SREEKARA ORGANICS' }}</strong>
+                <div>Authorised Signatory</div>
+            </div>
+            
+            <div class="signature-box">
+                <strong>Confirmation with stamp & Signature</strong>
+                <div>Authorised Signatory</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            if (window.location.search.indexOf('print=1') !== -1) {
+                window.print();
+            }
+        };
+    </script>
+</body>
+</html>

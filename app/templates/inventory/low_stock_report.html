@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Low Stock Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-exclamation-triangle"></i> Low Stock Report</h1>
+        <div>
+            <a href="{{ url_for('main.inventory_items_list') }}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> All Items
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-primary">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card border-warning">
+            <div class="card-body">
+                <h5 class="card-title">Total Low Stock Items</h5>
+                <h2 class="text-warning">{{ items|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-danger">
+            <div class="card-body">
+                <h5 class="card-title">Critical Items</h5>
+                <h2 class="text-danger">
+                    {% set critical_count = 0 %}
+                    {% for item in items %}
+                        {% if item.current_stock_float <= item.minimum_stock_float %}
+                            {% set critical_count = critical_count + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ critical_count }}
+                </h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Value at Risk</h5>
+                <h2 class="text-primary">
+                    ₹{% set total_value = 0.0 %}
+                    {% for item in items %}
+                        {% set total_value = total_value + (item.current_stock_float * item.purchase_price|float) %}
+                    {% endfor %}
+                    {{ "%.2f"|format(total_value) }}
+                </h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Low Stock Table -->
+    <div class="card">
+        <div class="card-header bg-warning text-white">
+            <h5 class="mb-0">Low Stock Items Requiring Attention</h5>
+        </div>
+        <div class="card-body">
+            {% if items %}
+            <div class="table-responsive">
+                <table class="table table-hover" id="lowStockTable">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Product Name</th>
+                            <th>Supplier</th>
+                            <th>Current Stock</th>
+                            <th>Minimum</th>
+                            <th>Reorder Level</th>
+                            <th>Stock Needed</th>
+                            <th>Status</th>
+                            <th>Urgency</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+{% set stock_needed = item.reorder_level_float - item.current_stock_float %}
+{% set is_critical = item.current_stock_float <= item.minimum_stock_float %}
+<tr class="{% if is_critical %}table-danger{% else %}table-warning{% endif %}">
+    <td>
+        <strong>{{ item.product_code }}</strong>
+        {% if item.hsn_code %}
+        <br><small class="text-muted">HSN: {{ item.hsn_code }}</small>
+        {% endif %}
+    </td>
+    <td>{{ item.product_name }}</td>
+    <td>
+        {% if item.supplier_name %}
+        {{ item.supplier_name }}
+        {% if item.supplier_phone %}
+        <br><small class="text-muted">{{ item.supplier_phone }}</small>
+        {% endif %}
+        {% else %}
+        <span class="text-muted">No Supplier</span>
+        {% endif %}
+    </td>
+    <td>
+        <strong>{{ "%.2f"|format(item.current_stock_float) }} {{ item.unit }}</strong>
+    </td>
+    <td>{{ "%.2f"|format(item.minimum_stock_float) }} {{ item.unit }}</td>
+    <td>{{ "%.2f"|format(item.reorder_level_float) }} {{ item.unit }}</td>
+    <td>
+        <span class="badge bg-{{ 'danger' if is_critical else 'warning' }}">
+            {{ "%.2f"|format(stock_needed) }} {{ item.unit }}
+        </span>
+    </td>
+    <td>
+        {% if is_critical %}
+        <span class="badge bg-danger">CRITICAL</span>
+        {% else %}
+        <span class="badge bg-warning">LOW</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if is_critical %}
+        <span class="text-danger">
+            <i class="fas fa-exclamation-circle"></i> Immediate
+        </span>
+        {% else %}
+        <span class="text-warning">
+            <i class="fas fa-clock"></i> Soon
+        </span>
+        {% endif %}
+    </td>
+    <td>
+        <div class="btn-group" role="group">
+            {% if item.supplier_name %}
+            <a href="{{ url_for('main.add_inventory_item') }}" 
+               class="btn btn-sm btn-success" title="Reorder">
+                <i class="fas fa-shopping-cart"></i>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('main.view_inventory_item', id=item.id) }}" 
+               class="btn btn-sm btn-info" title="View">
+                <i class="fas fa-eye"></i>
+            </a>
+        </div>
+    </td>
+</tr>
+{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <h4>No Low Stock Items!</h4>
+                <p class="text-muted">All inventory items have sufficient stock levels.</p>
+                <a href="{{ url_for('main.inventory_items_list') }}" class="btn btn-primary">
+                    <i class="fas fa-box"></i> View All Items
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% if items %}
+        <div class="card-footer">
+            <div class="row">
+                <div class="col-md-6">
+                    <small class="text-muted">
+                        Last updated: {{ now.strftime('%Y-%m-%d %H:%M') if now else '' }}
+                    </small>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-sm btn-outline-primary" onclick="exportToExcel()">
+                        <i class="fas fa-download"></i> Export to Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recommendations -->
+    {% if items %}
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Recommendations</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="alert alert-danger">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Critical Items (Immediate Action Required)</h6>
+                        <ul>
+                            {% for item in items if item.current_stock <= item.minimum_stock %}
+                            <li>Order <strong>{{ "%.2f"|format(item.reorder_level - item.current_stock) }} {{ item.unit }}</strong> of {{ item.product_name }}</li>
+                            {% else %}
+                            <li>No critical items - good job!</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-clock"></i> Low Stock Items (Plan to Reorder)</h6>
+                        <ul>
+                            {% for item in items if item.current_stock > item.minimum_stock and item.current_stock <= item.reorder_level %}
+                            <li>Plan to order <strong>{{ "%.2f"|format(item.reorder_level - item.current_stock) }} {{ item.unit }}</strong> of {{ item.product_name }}</li>
+                            {% else %}
+                            <li>No low stock items</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize DataTable
+    $('#lowStockTable').DataTable({
+        pageLength: 50,
+        order: [[7, 'desc'], [3, 'asc']], // Sort by status then stock level
+        responsive: true
+    });
+});
+
+function exportToExcel() {
+    // Simple export function
+    const table = document.getElementById('lowStockTable');
+    const html = table.outerHTML;
+    const blob = new Blob([html], {type: 'application/vnd.ms-excel'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'low-stock-report-' + new Date().toISOString().split('T')[0] + '.xls';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+</script>
+{% endblock %}  

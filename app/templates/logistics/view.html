@@ -1,0 +1,819 @@
+{% extends "base.html" %}
+
+{% block title %}Shipment {{ shipment.shipment_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-shipping-fast"></i> {{ shipment.shipment_number }}
+            <small class="text-muted">{{ shipment.transport_mode|upper }} Shipment</small>
+        </h1>
+        <div>
+            <a href="{{ url_for('main.shipments_list') }}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+            <a href="{{ url_for('main.edit_shipment', id=shipment.id) }}" class="btn btn-warning me-2">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{{ url_for('main.print_shipment_documents', id=shipment.id) }}" class="btn btn-primary" target="_blank">
+                <i class="fas fa-print"></i> Print Documents
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Bar -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center p-3">
+                    <h4 class="mb-1">₹{{ "%.2f"|format(shipment.total_cost or 0) }}</h4>
+                    <small>Total Cost</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center p-3">
+                    <h4 class="mb-1">
+                        {% if shipment.expected_delivery_date and shipment.shipment_date %}
+                            {% set days = (shipment.expected_delivery_date - shipment.shipment_date).days %}
+                            {{ days }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </h4>
+                    <small>Transit Days</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center p-3">
+                    <h4 class="mb-1">{{ shipment.no_of_packages or '0' }}</h4>
+                    <small>Packages</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card {% if shipment.pod_received %}bg-success{% else %}bg-warning{% endif %} text-white">
+                <div class="card-body text-center p-3">
+                    <h4 class="mb-1">
+                        {% if shipment.pod_received %}
+                        <i class="fas fa-check-circle"></i>
+                        {% else %}
+                        <i class="fas fa-clock"></i>
+                        {% endif %}
+                    </h4>
+                    <small>{% if shipment.pod_received %}POD Received{% else %}POD Pending{% endif %}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Alert -->
+    {% if shipment.status == 'Delayed' %}
+    <div class="alert alert-danger mb-4">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>SHIPMENT DELAYED!</strong> This shipment is behind schedule.
+        {% if shipment.delay_reason %}
+        <br><small>Reason: {{ shipment.delay_reason }}</small>
+        {% endif %}
+    </div>
+    {% elif shipment.status == 'In Transit' %}
+    <div class="alert alert-info mb-4">
+        <i class="fas fa-shipping-fast"></i>
+        <strong>SHIPMENT IN TRANSIT</strong> 
+        {% if shipment.estimated_arrival %}
+        | ETA: {{ shipment.estimated_arrival.strftime('%d-%m-%Y') }}
+        {% endif %}
+    </div>
+    {% elif shipment.status == 'Delivered' %}
+    <div class="alert alert-success mb-4">
+        <i class="fas fa-check-circle"></i>
+        <strong>SHIPMENT DELIVERED</strong>
+        {% if shipment.actual_delivery_date %}
+        on {{ shipment.actual_delivery_date.strftime('%d-%m-%Y') }}
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Left Column - Shipment Details -->
+        <div class="col-md-8">
+            <!-- Basic Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Shipment Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th width="40%">Shipment Number:</th>
+                                    <td><code>{{ shipment.shipment_number }}</code></td>
+                                </tr>
+                                <tr>
+                                    <th>Transport Mode:</th>
+                                    <td>
+                                        {% if shipment.shipment_type == 'Sea' %}
+                                        <span class="badge bg-primary">Sea ({{ shipment.transport_mode or 'FCL/LCL' }})</span>
+                                        {% elif shipment.shipment_type == 'Air' %}
+                                        <span class="badge bg-warning">Air Freight</span>
+                                        {% elif shipment.shipment_type == 'Road' %}
+                                        <span class="badge bg-success">Road Transport</span>
+                                        {% elif shipment.shipment_type == 'Rail' %}
+                                        <span class="badge bg-secondary">Rail</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Carrier:</th>
+                                    <td>{{ shipment.carrier_name or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Carrier Reference:</th>
+                                    <td>{{ shipment.carrier_ref_number or '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Status:</th>
+                                    <td>
+                                        {% if shipment.status == 'Delivered' %}
+                                        <span class="badge bg-success">{{ shipment.status }}</span>
+                                        {% elif shipment.status == 'In Transit' %}
+                                        <span class="badge bg-info">{{ shipment.status }}</span>
+                                        {% elif shipment.status == 'Delayed' %}
+                                        <span class="badge bg-danger">{{ shipment.status }}</span>
+                                        {% elif shipment.status == 'Draft' %}
+                                        <span class="badge bg-secondary">{{ shipment.status }}</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">{{ shipment.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th width="40%">Shipment Date:</th>
+                                    <td>{{ shipment.shipment_date.strftime('%d-%m-%Y') if shipment.shipment_date else '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Expected Delivery:</th>
+                                    <td>
+                                        {% if shipment.estimated_arrival %}
+                                        {{ shipment.estimated_arrival.strftime('%d-%m-%Y') }}
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Actual Delivery:</th>
+                                    <td>
+                                        {% if shipment.actual_delivery_date %}
+                                        {{ shipment.actual_delivery_date.strftime('%d-%m-%Y') }}
+                                        {% else %}
+                                        <span class="text-muted">Not yet delivered</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Tracking Number:</th>
+                                    <td>
+                                        {% if shipment.tracking_number %}
+                                        <code>{{ shipment.tracking_number }}</code>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Created On:</th>
+                                    <td>{{ shipment.created_at.strftime('%d-%m-%Y %H:%M') if shipment.created_at else '-' }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Locations -->
+                    <div class="row mt-3 pt-3 border-top">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-map-marker-alt"></i> Origin</h6>
+                            <p class="mb-0">{{ shipment.origin_location or '-' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-map-marker-alt"></i> Destination</h6>
+                            <p class="mb-0">{{ shipment.destination_location or '-' }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Container Details (for Sea) -->
+                    {% if shipment.shipment_type == 'Sea' %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h6><i class="fas fa-container-storage"></i> Container Details</h6>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <p class="mb-1"><strong>Container No.:</strong></p>
+                                <p>{{ shipment.container_number or '-' }}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="mb-1"><strong>Container Size:</strong></p>
+                                <p>{{ shipment.container_size or '-' }}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="mb-1"><strong>Container Type:</strong></p>
+                                <p>{{ shipment.container_type or '-' }}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="mb-1"><strong>Seal Number:</strong></p>
+                                <p>{{ shipment.seal_number or '-' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Air Freight Details -->
+                    {% if shipment.shipment_type == 'Air' %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h6><i class="fas fa-plane"></i> Air Freight Details</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Flight Number:</strong></p>
+                                <p>{{ shipment.flight_number or '-' }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Airway Bill No.:</strong></p>
+                                <p>{{ shipment.airway_bill_number or '-' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Road/Rail Transport Details -->
+                    {% if shipment.shipment_type in ['Road', 'Rail'] %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h6><i class="fas fa-truck"></i> Transport Details</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Vehicle Number:</strong></p>
+                                <p>{{ shipment.vehicle_number or '-' }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>LR Number:</strong></p>
+                                <p>{{ shipment.lr_number or '-' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Linked Documents -->
+                    <div class="mt-4 pt-3 border-top">
+                        <h6><i class="fas fa-link"></i> Linked Documents</h6>
+                        <div class="row">
+                            {% if shipment.invoice_id %}
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Sales Invoice:</strong></p>
+                                <p>
+                                    {% for invoice in sales_invoices %}
+                                        {% if invoice.id == shipment.invoice_id %}
+                                            {{ invoice.invoice_number }}
+                                        {% endif %}
+                                    {% endfor %}
+                                </p>
+                            </div>
+                            {% endif %}
+                            {% if shipment.purchase_order_id %}
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Purchase Order:</strong></p>
+                                <p>
+                                    {% for po in purchase_orders %}
+                                        {% if po.id == shipment.purchase_order_id %}
+                                            {{ po.po_number }}
+                                        {% endif %}
+                                    {% endfor %}
+                                </p>
+                            </div>
+                            {% endif %}
+                            {% if shipment.clearance_id %}
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Custom Clearance:</strong></p>
+                                <p>
+                                    {% for clearance in custom_clearances %}
+                                        {% if clearance.id == shipment.clearance_id %}
+                                            {{ clearance.clearance_number or 'Clearance #' + clearance.id|string }}
+                                        {% endif %}
+                                    {% endfor %}
+                                </p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tracking Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-map-marker-alt"></i> Tracking Information
+                        {% if shipment.tracking_number %}
+                        <small class="text-muted">#{{ shipment.tracking_number }}</small>
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if tracking_history %}
+                    <div class="timeline">
+                        {% for track in tracking_history %}
+                        <div class="timeline-item {% if track.is_current %}current{% endif %}">
+                            <div class="timeline-marker">
+                                <i class="fas fa-{{ 'check-circle' if track.status == 'Delivered' else 'circle' }}"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">{{ track.location or 'In Transit' }}</h6>
+                                <p class="text-muted mb-1">
+                                    <i class="far fa-clock"></i> 
+                                    {{ track.event_date.strftime('%d-%m-%Y %H:%M') if track.event_date else '' }}
+                                </p>
+                                <p class="mb-0">{{ track.remarks or 'Shipment processed' }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No tracking information available yet</p>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addTrackingModal">
+                            <i class="fas fa-plus"></i> Add Tracking Update
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Documents -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt"></i> Shipping Documents
+                    </h5>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                        <i class="fas fa-upload"></i> Upload Document
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% if shipment_documents %}
+                    <div class="list-group">
+                        {% for doc in shipment_documents %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ doc.document_type }}</h6>
+                                    <p class="mb-1">
+                                        <i class="fas fa-file"></i> {{ doc.document_name or 'Document' }}
+                                        {% if doc.notes %}
+                                        <br><small class="text-muted">{{ doc.notes }}</small>
+                                        {% endif %}
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="far fa-clock"></i> 
+                                        {% if doc.uploaded_date %}
+                                            {{ doc.uploaded_date.strftime('%Y-%m-%d %H:%M') }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="ms-3">
+                                    {% if doc.document_path %}
+                                    <a href="{{ url_for('static', filename=doc.document_path) }}" 
+                                       target="_blank" class="btn btn-sm btn-outline-primary" 
+                                       title="View document">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('static', filename=doc.document_path) }}" 
+                                       download class="btn btn-sm btn-outline-success" 
+                                       title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">No file</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-upload fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No shipping documents uploaded yet</p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                            <i class="fas fa-upload"></i> Upload First Document
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Metrics & Actions -->
+        <div class="col-md-4">
+            <!-- Progress Visualization -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Shipment Progress</h5>
+                </div>
+                <div class="card-body">
+                    <div class="progress" style="height: 25px;">
+                        {% if shipment.status == 'Delivered' %}
+                        <div class="progress-bar bg-success" style="width: 100%">100% Delivered</div>
+                        {% elif shipment.status == 'In Transit' %}
+                        <div class="progress-bar bg-info" style="width: 70%">70% In Transit</div>
+                        {% elif shipment.status == 'Booked' %}
+                        <div class="progress-bar bg-warning" style="width: 30%">30% Booked</div>
+                        {% else %}
+                        <div class="progress-bar bg-secondary" style="width: 10%">10% Pending</div>
+                        {% endif %}
+                    </div>
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">
+                            {% if shipment.estimated_arrival %}
+                            ETA: {{ shipment.estimated_arrival.strftime('%b %d, %Y') }}
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weight & Volume -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Weight & Dimensions</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Total Weight:</th>
+                            <td class="text-end">
+                                {{ "%.2f"|format(shipment.weight or 0) }} {{ shipment.weight_unit or 'KG' }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Total Volume:</th>
+                            <td class="text-end">
+                                {{ "%.2f"|format(shipment.volume or 0) }} {{ shipment.volume_unit or 'CBM' }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>No. of Packages:</th>
+                            <td class="text-end">{{ shipment.no_of_packages or '0' }}</td>
+                        </tr>
+                        <tr>
+                            <th>Package Type:</th>
+                            <td class="text-end">{{ shipment.package_type or '-' }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Financials -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Freight Cost Tracking</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Freight Cost:</th>
+                            <td class="text-end">₹{{ "%.2f"|format(shipment.freight_cost or 0) }}</td>
+                        </tr>
+                        <tr>
+                            <th>Insurance:</th>
+                            <td class="text-end">₹{{ "%.2f"|format(shipment.insurance_cost or 0) }}</td>
+                        </tr>
+                        <tr>
+                            <th>Handling:</th>
+                            <td class="text-end">₹{{ "%.2f"|format(shipment.handling_charges or 0) }}</td>
+                        </tr>
+                        <tr>
+                            <th>Other Charges:</th>
+                            <td class="text-end">₹{{ "%.2f"|format(shipment.other_charges or 0) }}</td>
+                        </tr>
+                        <tr class="table-warning">
+                            <th><strong>Total Cost:</strong></th>
+                            <td class="text-end">
+                                <strong>₹{{ "%.2f"|format((shipment.freight_cost or 0) + (shipment.insurance_cost or 0) + (shipment.handling_charges or 0) + (shipment.other_charges or 0)) }}</strong>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Actions - Replace the entire card with: -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Quick Actions</h5>
+    </div>
+    <div class="card-body">
+        <div class="d-grid gap-2">
+            <!-- Update Status - now links to full page -->
+            <a href="{{ url_for('main.update_shipment_status', id=shipment.id) }}" 
+               class="btn btn-warning w-100 mb-2">
+                <i class="fas fa-sync-alt"></i> Update Status
+            </a>
+            
+            <!-- Edit Shipment - full page -->
+            <a href="{{ url_for('main.edit_shipment', id=shipment.id) }}" 
+               class="btn btn-info w-100 mb-2">
+                <i class="fas fa-edit"></i> Edit Shipment
+            </a>
+            
+            <!-- Add Tracking - keep modal or also make page? Your choice -->
+            <button class="btn btn-success w-100 mb-2" data-bs-toggle="modal" data-bs-target="#addTrackingModal">
+                <i class="fas fa-map-marker-alt"></i> Add Tracking
+            </button>
+            
+            <!-- Upload POD - keep modal -->
+            <button class="btn btn-primary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#uploadPODModal">
+                <i class="fas fa-upload"></i> Upload POD
+            </button>
+            
+            <!-- Other buttons unchanged -->
+            <!-- Print Label -->
+<a href="{{ url_for('main.print_shipment_label', id=shipment.id) }}" class="btn btn-secondary w-100 mb-2" target="_blank">
+    <i class="fas fa-tag"></i> Print Label
+</a>
+            <a href="{{ url_for('main.print_shipment_documents', id=shipment.id) }}" class="btn btn-dark w-100 mb-2" target="_blank">
+    <i class="fas fa-print"></i> Print Documents
+</a>
+            <!-- Send Notification - Form POST -->
+<form method="POST" action="{{ url_for('main.send_shipment_notification', id=shipment.id) }}" style="display: inline;">
+    <button type="submit" class="btn btn-outline-primary w-100 mb-2">
+        <i class="fas fa-envelope"></i> Send Notification
+    </button>
+</form>
+            <a href="{{ url_for('main.logistics_dashboard') }}" class="btn btn-outline-secondary w-100">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Shipment Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('main.update_shipment_status', id=shipment.id) }}">
+                    <div class="mb-3">
+                        <label for="new_status" class="form-label">New Status</label>
+                        <select class="form-control" id="new_status" name="status" required>
+                            <option value="Pending" {% if shipment.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Booked" {% if shipment.status == 'Booked' %}selected{% endif %}>Booked</option>
+                            <option value="In Transit" {% if shipment.status == 'In Transit' %}selected{% endif %}>In Transit</option>
+                            <option value="Delivered" {% if shipment.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                            <option value="Delayed" {% if shipment.status == 'Delayed' %}selected{% endif %}>Delayed</option>
+                            <option value="Cancelled" {% if shipment.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="status_remarks" class="form-label">Remarks</label>
+                        <textarea class="form-control" id="status_remarks" name="remarks" rows="3" 
+                                  placeholder="Reason for status change..."></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update Status</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Tracking Modal -->
+<div class="modal fade" id="addTrackingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Tracking Update</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('main.add_tracking_update', id=shipment.id) }}">
+                    <div class="mb-3">
+                        <label for="tracking_location" class="form-label">Location</label>
+                        <input type="text" class="form-control" id="tracking_location" name="location" 
+                               placeholder="e.g., Mumbai Port, Delhi Warehouse" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="tracking_status" class="form-label">Status</label>
+                        <select class="form-control" id="tracking_status" name="status">
+                            <option value="Departed">Departed</option>
+                            <option value="In Transit">In Transit</option>
+                            <option value="Arrived">Arrived</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Delayed">Delayed</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="tracking_remarks" class="form-label">Remarks</label>
+                        <textarea class="form-control" id="tracking_remarks" name="remarks" rows="3" 
+                                  placeholder="Additional details about this tracking update..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="event_date" class="form-label">Event Date & Time</label>
+                        <input type="datetime-local" class="form-control" id="event_date" name="event_date" 
+                               value="">
+                    </div>  
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Tracking Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload POD Modal -->
+<div class="modal fade" id="uploadPODModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload Proof of Delivery (POD)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('main.upload_pod', id=shipment.id) }}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="pod_file" class="form-label">POD Document</label>
+                        <input type="file" class="form-control" id="pod_file" name="pod_file" accept=".pdf,.jpg,.jpeg,.png" required>
+                        <small class="text-muted">Upload scanned copy of POD (PDF, JPG, PNG)</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pod_date" class="form-label">Delivery Date</label>
+                        <input type="date" class="form-control" id="pod_date" name="delivery_date" 
+                               value="{{ shipment.actual_delivery_date.strftime('%Y-%m-%d') if shipment.actual_delivery_date else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pod_notes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="pod_notes" name="notes" rows="3" 
+                                  placeholder="Any additional notes about the delivery..."></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Upload POD</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Document Modal -->
+<div class="modal fade" id="uploadDocumentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload Shipping Document</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('main.upload_shipment_document', id=shipment.id) }}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="document_type" class="form-label">Document Type</label>
+                        <select class="form-control" id="document_type" name="document_type" required>
+                            <option value="">-- Select --</option>
+                            <option value="Bill of Lading">Bill of Lading</option>
+                            <option value="Airway Bill">Airway Bill</option>
+                            <option value="Commercial Invoice">Commercial Invoice</option>
+                            <option value="Packing List">Packing List</option>
+                            <option value="Certificate of Origin">Certificate of Origin</option>
+                            <option value="Insurance Certificate">Insurance Certificate</option>
+                            <option value="Customs Declaration">Customs Declaration</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="document_file" class="form-label">Document File</label>
+                        <input type="file" class="form-control" id="document_file" name="document_file" 
+                               accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="document_notes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="document_notes" name="notes" rows="3" 
+                                  placeholder="Document description or notes..."></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Upload Document</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.timeline-item.current .timeline-marker {
+    border-color: #0d6efd;
+    background: #0d6efd;
+}
+.timeline-item.current .timeline-marker i {
+    color: white;
+    font-size: 10px;
+}
+.timeline-content {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+.timeline-item:last-child .timeline-content {
+    border-bottom: none;
+}
+</style>
+
+<script>
+// Set default date for tracking modal
+document.addEventListener('DOMContentLoaded', function() {
+    const eventDateInput = document.getElementById('event_date');
+    if (eventDateInput) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        eventDateInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+});
+
+// Force Bootstrap modal initialization
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof bootstrap !== 'undefined') {
+        console.log('✅ Bootstrap modals ready');
+        
+        // Manually initialize all modals
+        document.querySelectorAll('[data-bs-toggle="modal"]').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = this.getAttribute('data-bs-target');
+                const modalElement = document.querySelector(target);
+                if (modalElement) {
+                    try {
+                        const modal = new bootstrap.Modal(modalElement);
+                        modal.show();
+                        console.log(`✅ Modal ${target} opened`);
+                    } catch (err) {
+                        console.error(`❌ Error opening modal ${target}:`, err);
+                    }
+                }
+            });
+        });
+    } else {
+        console.error('❌ Bootstrap not loaded!');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-exchange-alt"></i> Transaction Management</h1>
+    </div>
+    <a href="{{ url_for('main.dashboard') }}" class="back-link mb-3 d-inline-block">
+            <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+        </a>
+        
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total Invoices</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small>This Month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total Orders</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small>This Month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Pending Payments</h6>
+                    <h3 class="mb-0">₹ 0</h3>
+                    <small>Outstanding</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Pending Deliveries</h6>
+                    <h3 class="mb-0">0</h3>
+                    <small>Orders</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Transaction Modules -->
+    <div class="row">
+        {% if 'Owner' in user_roles or 'Admin' in user_roles or 'Purchase' in user_roles %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-shopping-cart"></i> Purchase Management</h5>
+                </div>
+                <div class="card-body">
+                    <p>Manage purchase orders, track deliveries, and handle supplier payments.</p>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('main.purchase_orders') }}" class="btn btn-primary">
+                            <i class="fas fa-list"></i> View Purchase Orders
+                        </a>
+                        <a href="{{ url_for('main.add_purchase_order') }}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Create New PO
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if 'Owner' in user_roles or 'Admin' in user_roles or 'Sales' in user_roles %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-invoice-dollar"></i> Sales Management</h5>
+                </div>
+                <div class="card-body">
+                    <p>Create sales invoices, track payments, and manage customer orders.</p>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('main.sales_invoices') }}" class="btn btn-success">
+                            <i class="fas fa-list"></i> View Sales Invoices
+                        </a>
+                        <a href="{{ url_for('main.add_sales_invoice') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Create New Invoice
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Activities -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-history"></i> Recent Transactions</h5>
+        </div>
+        <div class="card-body">
+            <div class="text-center py-5">
+                <i class="fas fa-exchange-alt fa-3x text-muted mb-3"></i>
+                <h4>No recent transactions</h4>
+                <p class="text-muted">Start creating purchase orders or sales invoices.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

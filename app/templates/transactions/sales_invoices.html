@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Invoices{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-file-invoice-dollar"></i> Sales Invoices</h1>
+        <div>
+            <!-- Delete All Button (with confirmation) -->
+            <form action="{{ url_for('main.delete_all_sales_invoices') }}" method="POST" style="display:inline;" 
+                  onsubmit="return confirm('Are you sure you want to delete ALL invoices? This action cannot be undone.')">
+                <button type="submit" class="btn btn-danger me-2">
+                    <i class="fas fa-trash"></i> Delete All
+                </button>
+            </form>
+            <a href="{{ url_for('main.add_sales_invoice') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Invoice
+            </a>
+        </div>
+    </div>
+    <a href="{{ url_for('main.dashboard') }}" class="back-link mb-3 d-inline-block">
+        <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+    </a>
+    
+    {% if invoices %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Invoice No.</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Due Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for invoice in invoices %}
+                        <tr>
+                            <td>{{ invoice.invoice_number }}</td>
+                            <td>{{ invoice.customer_name or 'N/A' }}</td>
+                            <td>{{ invoice.invoice_date.strftime('%Y-%m-%d') if invoice.invoice_date else '' }}</td>
+                            <td>{{ invoice.due_date.strftime('%Y-%m-%d') if invoice.due_date else '' }}</td>
+                            <td>₹ {{ "%.2f"|format(invoice.total_amount) if invoice.total_amount else '0.00' }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if invoice.status == 'Paid' else 'warning' if invoice.status == 'Pending' else 'info' }}">
+                                    {{ invoice.status or 'Draft' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <!-- View -->
+                                    <a href="{{ url_for('main.view_sales_invoice', id=invoice.id) }}" 
+                                       class="btn btn-info" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <!-- Edit -->
+                                    <a href="{{ url_for('main.edit_sales_invoice', id=invoice.id) }}" 
+                                       class="btn btn-warning" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <!-- Print -->
+                                    {% if invoice.invoice_type == 'Proforma' %}
+                                    <a href="{{ url_for('main.print_proforma_invoice', id=invoice.id) }}" 
+                                       class="btn btn-primary" title="Print Proforma" target="_blank">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                    {% else %}
+                                    <a href="{{ url_for('main.print_sales_invoice', id=invoice.id) }}" 
+                                       class="btn btn-primary" title="Print Invoice" target="_blank">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                    {% endif %}
+                                    <!-- DELETE BUTTON (with confirmation) -->
+                                    <form action="{{ url_for('main.delete_sales_invoice', id=invoice.id) }}" 
+                                          method="POST" style="display:inline;" 
+                                          onsubmit="return confirm('Delete this invoice? This action cannot be undone.')">
+                                        <button type="submit" class="btn btn-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-file-invoice-dollar fa-3x text-muted mb-3"></i>
+            <h4>No sales invoices found</h4>
+            <p class="text-muted">Create your first sales invoice to get started.</p>
+            <a href="{{ url_for('main.add_sales_invoice') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Invoice
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

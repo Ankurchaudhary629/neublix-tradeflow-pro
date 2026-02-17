@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Print Documents - {{ shipment.shipment_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        body { font-family: Arial, sans-serif; }
+        .no-print, .btn, footer, .navbar { display: none !important; }
+        .page-break { page-break-after: always; }
+    }
+    .doc-item { border-bottom: 1px solid #ddd; padding: 15px 0; }
+    .doc-header { background: #f8f9fa; padding: 10px; margin-bottom: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="no-print mb-3">
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="fas fa-print"></i> Print All Documents
+        </button>
+        <a href="{{ url_for('main.view_shipment', id=shipment.id) }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <!-- Shipment Summary -->
+    <div class="doc-header">
+        <h3>Shipment Documents – {{ shipment.shipment_number }}</h3>
+        <p>Carrier: {{ shipment.carrier_name }} | Status: {{ shipment.status }} | Created: {{ shipment.created_at.strftime('%d-%b-%Y') }}</p>
+    </div>
+
+    <!-- Invoice Details -->
+    {% if sales_invoice %}
+    <div class="doc-item">
+        <h4><i class="fas fa-file-invoice"></i> Sales Invoice</h4>
+        <table class="table table-sm">
+            <tr><th>Invoice Number:</th><td>{{ sales_invoice.invoice_number }}</td></tr>
+            <tr><th>Date:</th><td>{{ sales_invoice.invoice_date.strftime('%d-%b-%Y') if sales_invoice.invoice_date else '' }}</td></tr>
+            <tr><th>Customer:</th><td>{{ sales_invoice.customer_name }}</td></tr>
+            <tr><th>Amount:</th><td>₹{{ "%.2f"|format(sales_invoice.total_amount or 0) }}</td></tr>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Purchase Order -->
+    {% if purchase_order %}
+    <div class="doc-item">
+        <h4><i class="fas fa-file-signature"></i> Purchase Order</h4>
+        <table class="table table-sm">
+            <tr><th>PO Number:</th><td>{{ purchase_order.po_number }}</td></tr>
+            <tr><th>Date:</th><td>{{ purchase_order.po_date.strftime('%d-%b-%Y') if purchase_order.po_date else '' }}</td></tr>
+            <tr><th>Supplier:</th><td>{{ purchase_order.supplier_name }}</td></tr>
+            <tr><th>Amount:</th><td>₹{{ "%.2f"|format(purchase_order.total_amount or 0) }}</td></tr>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Uploaded Shipping Documents -->
+    {% if shipment_documents %}
+    <h4 class="mt-4"><i class="fas fa-paperclip"></i> Attached Documents</h4>
+    {% for doc in shipment_documents %}
+    <div class="doc-item">
+        <div><strong>{{ doc.document_type }}</strong> – {{ doc.document_name }}</div>
+        <div><small>Uploaded: {{ doc.uploaded_date.strftime('%d-%b-%Y %H:%M') if doc.uploaded_date else '' }}</small></div>
+        {% if doc.notes %}<div><em>{{ doc.notes }}</em></div>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Proof of Delivery -->
+    {% if shipment.pod_received %}
+    <div class="doc-item">
+        <h4><i class="fas fa-check-circle"></i> Proof of Delivery</h4>
+        <p>Received on: {{ shipment.pod_received_date.strftime('%d-%b-%Y') if shipment.pod_received_date else '' }}</p>
+        {% if shipment.pod_url %}
+        <p>File: {{ shipment.pod_url }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

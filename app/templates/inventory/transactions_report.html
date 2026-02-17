@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Transactions Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-exchange-alt"></i> Stock Transactions Report</h1>
+        <div>
+            <a href="{{ url_for('main.inventory_dashboard') }}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-primary">
+                <i class="fas fa-print"></i> Print
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('main.stock_transactions_report') }}" class="row g-3">
+                <div class="col-md-3">
+                    <label for="date_from" class="form-label">Date From</label>
+                    <input type="date" class="form-control" id="date_from" name="date_from" 
+                           value="{{ date_from }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="date_to" class="form-label">Date To</label>
+                    <input type="date" class="form-control" id="date_to" name="date_to" 
+                           value="{{ date_to }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="transaction_type" class="form-label">Transaction Type</label>
+                    <select class="form-control" id="transaction_type" name="transaction_type">
+                        <option value="">All Types</option>
+                        <option value="Purchase">Purchase</option>
+                        <option value="Sale">Sale</option>
+                        <option value="Return">Return</option>
+                        <option value="Adjustment">Adjustment</option>
+                        <option value="Transfer">Transfer</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100 me-2">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                    <a href="{{ url_for('main.stock_transactions_report') }}" class="btn btn-secondary w-100">
+                        <i class="fas fa-redo"></i> Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+{% if transactions %}
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title">Total Transactions</h6>
+                <h3>{{ transactions|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title">Stock In</h6>
+                <h3 class="text-success">
+                    {% set stock_in_count = 0 %}
+                    {% for trans in transactions %}
+                        {% if trans.transaction_type and 'In' in trans.transaction_type %}
+                            {% set stock_in_count = stock_in_count + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ stock_in_count }}
+                </h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title">Stock Out</h6>
+                <h3 class="text-danger">
+                    {% set stock_out_count = 0 %}
+                    {% for trans in transactions %}
+                        {% if trans.transaction_type and 'Out' in trans.transaction_type %}
+                            {% set stock_out_count = stock_out_count + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ stock_out_count }}
+                </h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title">Total Quantity</h6>
+                <h3 class="text-primary">
+                    {% set total_qty = 0 %}
+                    {% for trans in transactions %}
+                        {% if trans.quantity %}
+                            {% set total_qty = total_qty + trans.quantity %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ "%.2f"|format(total_qty) }}
+                </h3>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+    <!-- Transactions Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Stock Transaction History</h5>
+        </div>
+        <div class="card-body">
+            {% if transactions %}
+            <div class="table-responsive">
+                <table class="table table-hover" id="transactionsTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Transaction #</th>
+                            <th>Type</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total Amount</th>
+                            <th>Reference</th>
+                            <th>Created By</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trans in transactions %}
+                        <tr>
+                            <td>
+                                {{ trans.transaction_date.strftime('%Y-%m-%d') if trans.transaction_date else '' }}
+                                <br>
+                                <small class="text-muted">
+                                    {{ trans.transaction_date.strftime('%H:%M') if trans.transaction_date else '' }}
+                                </small>
+                            </td>
+                            <td>
+                                <code>{{ trans.transaction_number }}</code>
+                            </td>
+                            <td>
+    {% if trans.transaction_type %}
+        {% if 'In' in trans.transaction_type %}
+        <span class="badge bg-success">{{ trans.transaction_type }}</span>
+        {% elif 'Out' in trans.transaction_type %}
+        <span class="badge bg-danger">{{ trans.transaction_type }}</span>
+        {% else %}
+        <span class="badge bg-info">{{ trans.transaction_type }}</span>
+        {% endif %}
+    {% endif %}
+</td>
+                            <td>
+                                <strong>{{ trans.product_name }}</strong>
+                                <br>
+                                <small class="text-muted">{{ trans.product_code }}</small>
+                            </td>
+                            <td>
+    {% if trans.transaction_type and 'In' in trans.transaction_type %}
+    <span class="text-success">+{{ "%.2f"|format(trans.quantity or 0) }}</span>
+    {% else %}
+    <span class="text-danger">-{{ "%.2f"|format(trans.quantity or 0) }}</span>
+    {% endif %}
+</td>
+                            <td>
+                                {% if trans.unit_price %}
+                                ₹{{ "%.2f"|format(trans.unit_price or 0) }}
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if trans.total_amount %}
+                                ₹{{ "%.2f"|format(trans.total_amount or 0) }}
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if trans.reference_type %}
+                                <small>{{ trans.reference_type }}</small>
+                                <br>
+                                <code>{{ trans.reference_id }}</code>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>User ID: {{ trans.created_by }}</small>
+                            </td>
+                            <td>
+                                {% if trans.notes %}
+                                <small>{{ trans.notes|truncate(50) }}</small>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-exchange-alt fa-3x text-muted mb-3"></i>
+                <h4>No Transactions Found</h4>
+                <p class="text-muted">
+                    {% if date_from or date_to %}
+                    No transactions found for the selected date range.
+                    {% else %}
+                    No stock transactions recorded yet.
+                    {% endif %}
+                </p>
+                {% if date_from or date_to %}
+                <a href="{{ url_for('main.stock_transactions_report') }}" class="btn btn-primary">
+                    <i class="fas fa-redo"></i> Clear Filters
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% if transactions %}
+        <div class="card-footer">
+            <div class="row">
+                <div class="col-md-6">
+                    <small class="text-muted">
+                        Showing {{ transactions|length }} transactions
+                        {% if date_from or date_to %}
+                        (Filtered by date range)
+                        {% endif %}
+                    </small>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-sm btn-outline-primary" onclick="exportTransactions()">
+                        <i class="fas fa-download"></i> Export to CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize DataTable
+    $('#transactionsTable').DataTable({
+        pageLength: 50,
+        order: [[0, 'desc']], // Sort by date descending
+        responsive: true,
+        dom: 'Bfrtip',
+        buttons: [
+            'copy', 'csv', 'excel', 'pdf', 'print'
+        ]
+    });
+});
+
+function exportTransactions() {
+    // Export function
+    const table = $('#transactionsTable').DataTable();
+    table.button('.buttons-csv').trigger();
+}
+</script>
+{% endblock %}

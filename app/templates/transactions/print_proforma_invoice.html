@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proforma Invoice - {{ invoice.invoice_number }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; font-size: 11px; color: #000; margin: 0; padding: 12px; }
+        @media print {
+            body { padding: 0; }
+            .no-print { display: none !important; }
+        }
+        .header { text-align: center; margin-bottom: 15px; }
+        .header h1 { font-size: 20px; margin: 5px 0; text-decoration: underline; font-weight: bold; }
+        .two-column { display: flex; gap: 20px; margin-bottom: 10px; }
+        .two-column > div { flex: 1; }
+        .section { margin-bottom: 10px; }
+        .section-title { font-weight: bold; margin-bottom: 3px; font-size: 11px; }
+        .border-box { border: 1px solid #000; padding: 5px; min-height: 30px; font-size: 10px; }
+        .invoice-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        .invoice-table th, .invoice-table td { border: 1px solid #000; padding: 4px 6px; text-align: left; }
+        .invoice-table th { background: #f0f0f0; font-weight: bold; font-size: 10px; }
+        .invoice-table .text-right { text-align: right; }
+        .invoice-table .text-center { text-align: center; }
+        .shipping-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9px; }
+        .shipping-table th, .shipping-table td { border: 1px solid #000; padding: 3px 5px; text-align: left; }
+        .shipping-table th { background: #f5f5f5; font-weight: bold; }
+        .bank-details { margin-top: 10px; font-size: 10px; }
+        .amount-words { font-weight: bold; margin: 5px 0; }
+        .declaration { margin-top: 10px; font-size: 9px; border-top: 1px solid #000; padding-top: 5px; }
+        .signature-block { margin-top: 30px; text-align: right; font-size: 10px; }
+        .total-box { text-align: right; margin-top: 10px; font-weight: bold; }
+        .batch-details { margin-top: 10px; border-top: 1px dashed #aaa; padding-top: 6px; font-size: 9px; }
+        .batch-details table { width: 100%; border-collapse: collapse; }
+        .batch-details td { padding: 2px 4px; border: none; }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom: 12px;">
+        <a href="{{ url_for('main.view_sales_invoice', id=invoice.id) }}">Back to Invoice</a>
+        &nbsp;|&nbsp;
+        <button onclick="window.print()">Print this page</button>
+    </div>
+
+    <div class="header">
+        <h1>PROFORMA INVOICE</h1>
+    </div>
+
+    <div class="two-column">
+        <div class="section">
+            <div class="section-title">SHIPPER / MANUFACTURER</div>
+            <div class="border-box">
+                {% if company %}
+                <strong>{{ company.company_name or 'ZEON PHARMA INDUSTRIES INDIA PVT LTD' }}</strong><br>
+                {{ company.address_line1 or 'PLOT NO 126, UDYOG NAGAR, SECTOR 25,' }}<br>
+                {{ company.address_line2 or 'DATTANAGAR, TALAVALI - GHANSOLI,' }}<br>
+                {{ company.city or 'NAVI MUMBAI' }} {{ company.postal_code or '400701' }}
+                {% else %}
+                <strong>ZEON PHARMA INDUSTRIES INDIA PVT LTD</strong><br>
+                PLOT NO 126, UDYOG NAGAR, SECTOR 25,<br>
+                DATTANAGAR, TALAVALI - GHANSOLI,<br>
+                NAVI MUMBAI 400701
+                {% endif %}
+            </div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="section">
+                <div class="section-title">INVOICE NO. & DATE</div>
+                <div class="border-box">
+                    <strong>{{ invoice.invoice_number or 'ZPI/39/0824' }}</strong><br>
+                    {{ invoice.invoice_date_str or '28 August 24' }}
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">BUYERS ORDER NO. & DATE</div>
+                <div class="border-box">
+                    BY EMAIL<br>
+                    28-08-24
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">OTHER REFERENCES</div>
+                <div class="border-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="two-column">
+        <div class="section">
+            <div class="section-title">CONSIGNEE</div>
+            <div class="border-box">
+                {% if invoice.customer_name %}
+                {{ invoice.customer_name }}<br>
+                {{ invoice.c_address_line1 or '' }}<br>
+                {% if invoice.c_address_line2 %}{{ invoice.c_address_line2 }}<br>{% endif %}
+                {{ invoice.c_city or '' }}{% if invoice.c_state %}, {{ invoice.c_state }}{% endif %}<br>
+                {% if invoice.c_postal_code %}{{ invoice.c_postal_code }}<br>{% endif %}
+                {{ invoice.c_country or 'PAKISTAN' }}
+                {% else %}
+                <!-- Empty for proforma -->
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">NOTIFY (IF OTHER THAN CONSIGNEE)</div>
+            <div class="border-box">
+                {% if invoice.c_contact_person %}
+                {{ invoice.c_contact_person }}
+                {% else %}
+                <!-- Empty -->
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <table class="shipping-table">
+        <tr>
+            <th>PRE-CARRIAGE BY</th>
+            <th>PLACE OF RECEIPT OF PRE-CARRIAGE</th>
+            <th>COUNTRY OF ORIGIN</th>
+            <th>COUNTRY OF DESTINATION</th>
+        </tr>
+        <tr>
+            <td>{{ invoice.transport_mode or '—' }}</td>
+            <td>—</td>
+            <td><strong>INDIA</strong></td>
+            <td>{{ invoice.c_country or 'PAKISTAN' }}</td>
+        </tr>
+        <tr>
+            <th>VESSEL/FLIGHT NO.</th>
+            <th>PORT OF LOADING</th>
+            <th>TERMS OF DELIVERY</th>
+            <th>PAYMENT</th>
+        </tr>
+        <tr>
+            <td>{{ invoice.lr_awb_number or '—' }}</td>
+            <td>{{ invoice.port_of_loading or 'MUMBAI' }}</td>
+            <td>{{ invoice.shipping_terms or 'CPT BY AIR' }}</td>
+            <td>{{ invoice.payment_terms or '100% ADVANCE' }}</td>
+        </tr>
+        <tr>
+            <th>PORT OF DISCHARGE</th>
+            <th>FINAL DESTINATION</th>
+            <th colspan="2"></th>
+        </tr>
+        <tr>
+            <td>{{ invoice.port_of_discharge or 'LEBANON' }}</td>
+            <td>{{ invoice.port_of_discharge or 'LEBANON' }}</td>
+            <td colspan="2"></td>
+        </tr>
+    </table>
+
+    <table class="invoice-table">
+        <thead>
+            <tr>
+                <th style="width: 5%;">#</th>
+                <th style="width: 8%;">HSN</th>
+                <th style="width: 30%;">DESCRIPTION</th>
+                <th style="width: 10%;">BATCH</th>
+                <th style="width: 8%;">MFG</th>
+                <th style="width: 8%;">EXP</th>
+                <th style="width: 8%;">QTY</th>
+                <th style="width: 8%;">UNIT</th>
+                <th style="width: 10%;">PRICE</th>
+                <th style="width: 10%;">AMOUNT</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td class="text-center">{{ loop.index }}</td>
+                <td>{{ item.hsn_code or '—' }}</td>
+                <td><strong>{{ item.description }}</strong></td>
+                <td>{{ item.batch_number or '—' }}</td>
+                <td>{{ item.mfg_date or '' }}</td>
+                <td>{{ item.expiry_date or '' }}</td>
+                <td class="text-right">{{ "%.3f"|format(item.quantity) }}</td>
+                <td>{{ item.unit or 'KGS' }}</td>
+                <td class="text-right">{{ invoice.currency or 'USD' }} {{ "%.2f"|format(item.unit_price) }}</td>
+                <td class="text-right">{{ invoice.currency or 'USD' }} {{ "%.2f"|format(item.amount) }}</td>
+            </tr>
+            {% if item.net_weight or item.gross_weight %}
+            <tr style="background: #f9f9f9;">
+                <td colspan="10" style="padding-left: 30px;">
+                    <small>Net: {{ item.net_weight or '—' }} kg | Gross: {{ item.gross_weight or '—' }} kg</small>
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="two-column">
+        <div>
+            <div class="bank-details">
+                <strong>BANK DETAILS:</strong><br>
+                {{ company.company_name if company else 'ZEON PHARMA INDUSTRIES [I] PVT. LTD.' }}<br>
+                BANK NAME : {{ company.bank_name or 'UNION BANK OF INDIA' }}<br>
+                A/C. NO.: {{ company.account_number or '365601010038701' }} IFSC Code : {{ company.ifsc_code or 'UBIN0536563' }}<br>
+                Intermediates bank: Citi Bank NA - New York,<br>
+                Swift Code: {{ company.swift_code or 'CITIUS33XXX' }}
+            </div>
+            
+            <div class="section" style="margin-top: 10px;">
+                <strong>SHIPPER GST No :</strong> {{ company.gst_number if company else '27AACCZ0003H1ZQ' }}<br>
+                Export Under LUT : LUT/12/2017-18 Dt<br>
+                <strong>MADE IN INDIA</strong>
+            </div>
+        </div>
+        
+        <div class="total-box">
+            <strong>TOTAL (ROUND)</strong><br>
+            <span style="font-size: 14px;">{{ invoice.currency or 'USD' }} {{ "%.2f"|format(invoice.total_amount or 0) }}</span>
+        </div>
+    </div>
+
+    <div class="amount-words">
+        <strong>AMOUNT CHARGEABLE (IN WORDS)</strong><br>
+        {{ invoice.amount_in_words or 'FOUR THOUSAND FIVE HUNDRED ONLY' }}
+    </div>
+
+    <div class="declaration">
+        <strong>DECLARATION :</strong><br>
+        WE DECLARE THAT THE INVOICE SHOWS THE ACTUAL PRICE OF THE GOODS DESCRIBED & THAT ALL PARTICULARS ARE TRUE & CORRECT.
+    </div>
+
+    <div class="signature-block">
+        <strong>For {{ company.company_name if company else 'ZEON PHARMA INDUSTRIES (I) PVT LTD' }}</strong><br>
+        <br>
+        Authorised Signatory.
+    </div>
+
+    <script>
+        window.onload = function() {
+            if (window.location.search.indexOf('print=1') !== -1) {
+                window.print();
+            }
+        };
+    </script>
+</body>
+</html>
