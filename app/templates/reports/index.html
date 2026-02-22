@@ -1,122 +1,179 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Dashboard - TradeFlow Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .back-link {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .card.opacity-50 {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Global Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
+                <i class="fas fa-chart-line me-2"></i> TradeFlow Pro
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Reports Dashboard</span>
+                <a class="btn btn-outline-light" href="{{ url_for('main.logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
 
-{% block title %}Reports Dashboard{% endblock %}
+    <!-- Dynamic content container -->
+    <div id="dynamic-content">
+        <span id="page-title-text" style="display: none;">Reports Dashboard</span>
+        <div class="container-fluid mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-chart-bar"></i> Reports Dashboard</h1>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary" data-dynamic>
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
 
-{% block content %}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-chart-bar"></i> Reports Dashboard</h1>
-    </div>
-    <a href="{{ url_for('main.dashboard') }}" class="back-link mb-3 d-inline-block">
-            <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
-        </a>
-    
-    <!-- Quick Stats -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body">
-                    <h6 class="card-title">Total Customers</h6>
-                    <h3 class="mb-0">{{ stats.customers or 0 }}</h3>
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h6>Total Customers</h6>
+                            <h3>{{ stats.customers }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h6>Total Suppliers</h6>
+                            <h3>{{ stats.suppliers }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <h6>Total Invoices</h6>
+                            <h3>{{ stats.invoices }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h6>Total Orders</h6>
+                            <h3>{{ stats.orders }}</h3>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-success text-white">
-                <div class="card-body">
-                    <h6 class="card-title">Total Suppliers</h6>
-                    <h3 class="mb-0">{{ stats.suppliers or 0 }}</h3>
+
+            <!-- Report Cards (3 columns layout) -->
+            <div class="row">
+                <!-- Sales Reports -->
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 {% if 'Sales' not in user_roles and 'Owner' not in user_roles and 'Admin' not in user_roles %}opacity-50{% endif %}">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Sales Reports</h5>
+                            <p class="card-text">View sales analytics and customer reports.</p>
+                            {% if 'Sales' in user_roles or 'Owner' in user_roles or 'Admin' in user_roles %}
+                                <a href="{{ url_for('main.sales_reports') }}" class="btn btn-primary" data-dynamic>View Reports</a>
+                            {% else %}
+                                <button class="btn btn-secondary" disabled>
+                                    <i class="fas fa-lock me-2"></i>Restricted
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Purchase Reports -->
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 {% if 'Purchase' not in user_roles and 'Owner' not in user_roles and 'Admin' not in user_roles %}opacity-50{% endif %}">
+                        <div class="card-body text-center">
+                            <i class="fas fa-shopping-cart fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">Purchase Reports</h5>
+                            <p class="card-text">View purchase reports and supplier analytics.</p>
+                            {% if 'Purchase' in user_roles or 'Owner' in user_roles or 'Admin' in user_roles %}
+                                <a href="{{ url_for('main.purchase_reports') }}" class="btn btn-success" data-dynamic>View Reports</a>
+                            {% else %}
+                                <button class="btn btn-secondary" disabled>
+                                    <i class="fas fa-lock me-2"></i>Restricted
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accounts Reports -->
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 {% if 'Accounts' not in user_roles and 'Owner' not in user_roles and 'Admin' not in user_roles %}opacity-50{% endif %}">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-invoice-dollar fa-3x text-warning mb-3"></i>
+                            <h5 class="card-title">Accounts Reports</h5>
+                            <p class="card-text">View outstanding receivables and payables.</p>
+                            {% if 'Accounts' in user_roles or 'Owner' in user_roles or 'Admin' in user_roles %}
+                                <a href="{{ url_for('main.accounts_reports') }}" class="btn btn-warning" data-dynamic>View Reports</a>
+                            {% else %}
+                                <button class="btn btn-secondary" disabled>
+                                    <i class="fas fa-lock me-2"></i>Restricted
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body">
-                    <h6 class="card-title">Total Invoices</h6>
-                    <h3 class="mb-0">{{ stats.invoices or 0 }}</h3>
-                </div>
+
+            <!-- Available Reports Summary -->
+            <div class="content-card mt-4">
+                <h5 class="mb-3">Available Reports</h5>
+                <p>Based on your assigned roles, you can access the following reports:</p>
+                <ul>
+                    {% if 'Sales' in user_roles or 'Owner' in user_roles or 'Admin' in user_roles %}
+                        <li><strong>Sales Reports</strong> – Access to sales analytics and customer reports</li>
+                    {% endif %}
+                    {% if 'Purchase' in user_roles or 'Owner' in user_roles or 'Admin' in user_roles %}
+                        <li><strong>Purchase Reports</strong> – Access to purchase orders and supplier reports</li>
+                    {% endif %}
+                    {% if 'Accounts' in user_roles or 'Owner' in user_roles or 'Admin' in user_roles %}
+                        <li><strong>Accounts Reports</strong> – Access to receivables, payables</li>
+                    {% endif %}
+                </ul>
             </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-info text-white">
-                <div class="card-body">
-                    <h6 class="card-title">Total Orders</h6>
-                    <h3 class="mb-0">{{ stats.orders or 0 }}</h3>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Report Cards -->
-    <div class="row">
-        <div class="col-md-4 mb-4">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="fas fa-file-invoice-dollar"></i> Sales Reports</h5>
-                </div>
-                <div class="card-body">
-                    <p>View sales reports and analytics.</p>
-                    <a href="{{ url_for('main.sales_reports') }}" class="btn btn-primary">
-                        <i class="fas fa-chart-line"></i> View Sales Reports
-                    </a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-4 mb-4">
-            <div class="card">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i class="fas fa-shopping-cart"></i> Purchase Reports</h5>
-                </div>
-                <div class="card-body">
-                    <p>View purchase reports and supplier analytics.</p>
-                    <a href="{{ url_for('main.purchase_reports') }}" class="btn btn-success">
-                        <i class="fas fa-chart-pie"></i> View Purchase Reports
-                    </a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-4 mb-4">
-            <div class="card">
-                <div class="card-header bg-warning text-white">
-                    <h5 class="mb-0"><i class="fas fa-money-check-alt"></i> Accounts Reports</h5>
-                </div>
-                <div class="card-body">
-                    <p>View outstanding receivables and payables.</p>
-                    <a href="{{ url_for('main.accounts_reports') }}" class="btn btn-warning">
-                        <i class="fas fa-chart-bar"></i> View Accounts Reports
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Role Info -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Available Reports</h5>
-        </div>
-        <div class="card-body">
-            <p>Based on your assigned roles, you can access the following reports:</p>
-            <ul>
-                {% if 'Owner' in user_roles or 'Admin' in user_roles %}
-                <li><strong>All Reports</strong> - Full access to all report modules</li>
-                {% endif %}
-                
-                {% if 'Sales' in user_roles %}
-                <li><strong>Sales Reports</strong> - Access to sales analytics and customer reports</li>
-                {% endif %}
-                
-                {% if 'Purchase' in user_roles %}
-                <li><strong>Purchase Reports</strong> - Access to purchase analytics and supplier reports</li>
-                {% endif %}
-                
-                {% if 'Accounts' in user_roles %}
-                <li><strong>Accounts Reports</strong> - Access to financial reports and GST reports</li>
-                {% endif %}
-            </ul>
         </div>
     </div>
-</div>
-{% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

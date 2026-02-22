@@ -1230,23 +1230,28 @@ def view_customer(id):
 def edit_customer(id):
     if request.method == 'POST':
         try:
-            # Get form data
+            # Helper function to convert empty strings to None
+            def nvl(value):
+                return None if value == '' else value
+
+            # Get form data and clean it
             customer_code = request.form.get('customer_code', '').strip()
             customer_name = request.form.get('customer_name', '').strip()
-            customer_type_id = request.form.get('customer_type_id', '').strip()
-            email = request.form.get('email', '').strip()
-            phone = request.form.get('phone', '').strip()
-            contact_person = request.form.get('contact_person', '').strip()
-            gst_number = request.form.get('gst_number', '').strip()
-            address_line1 = request.form.get('address_line1', '').strip()
-            address_line2 = request.form.get('address_line2', '').strip()
-            city = request.form.get('city', '').strip()
-            state = request.form.get('state', '').strip()
-            payment_term_id = request.form.get('payment_term_id', '').strip()
-            payment_terms_text = request.form.get('payment_terms', '').strip()
-            credit_limit = request.form.get('credit_limit', '0').strip()
+            customer_type_id = nvl(request.form.get('customer_type_id', '').strip())
+            email = nvl(request.form.get('email', '').strip())
+            phone = nvl(request.form.get('phone', '').strip())
+            contact_person = nvl(request.form.get('contact_person', '').strip())
+            gst_number = nvl(request.form.get('gst_number', '').strip())
+            address_line1 = nvl(request.form.get('address_line1', '').strip())
+            address_line2 = nvl(request.form.get('address_line2', '').strip())
+            city = nvl(request.form.get('city', '').strip())
+            state = nvl(request.form.get('state', '').strip())
+            payment_term_id = nvl(request.form.get('payment_term_id', '').strip())
+            # Convert credit_limit to float or None
+            credit_limit_raw = request.form.get('credit_limit', '').strip()
+            credit_limit = float(credit_limit_raw) if credit_limit_raw else None
             status = request.form.get('status', 'Active').strip()
-            
+
             # Update customer
             db.execute_query('''
                 UPDATE customers 
@@ -1258,40 +1263,38 @@ def edit_customer(id):
             ''', (customer_code, customer_name, customer_type_id, email, phone,
                   contact_person, gst_number, address_line1, address_line2,
                   city, state, payment_term_id, credit_limit, status, id))
-            
+
             flash('Customer updated successfully!', 'success')
-            
-            # Log the update action
             log_activity(session['user_id'], f'Updated customer: {customer_name}', 'Customers')
-            
             return redirect(url_for('main.customers'))
-            
+
         except Exception as e:
             print(f"Edit customer error: {e}")
-            flash('Error updating customer. Please try again.', 'danger')
-    
+            # Optionally flash a more specific message for debugging (remove in production)
+            flash(f'Error updating customer: {str(e)}', 'danger')
+            # Re-render the form with the submitted data (you may want to pass back the form data)
+            return redirect(url_for('main.edit_customer', id=id))
+
     # GET request - load customer data and dynamic dropdowns
     try:
         customers = db.execute_query('SELECT * FROM customers WHERE id = ?', (id,))
-        
         if not customers:
             flash('Customer not found!', 'danger')
             return redirect(url_for('main.customers'))
-        
+
         customer = customers[0]
         customer_types = db.execute_query("SELECT * FROM customer_types WHERE status = 'Active' ORDER BY type_name")
         payment_terms = db.execute_query("SELECT * FROM payment_terms WHERE status = 'Active' ORDER BY days")
-        
+
         return render_template('customer_edit.html', 
                               customer=customer, 
                               customer_types=customer_types, 
                               payment_terms=payment_terms)
-        
+
     except Exception as e:
         print(f"Load customer error: {e}")
         flash('Error loading customer data.', 'danger')
         return redirect(url_for('main.customers'))
-
 @bp.route('/customers/delete/<int:id>', methods=['POST'])
 @login_required
 @role_required(['Owner', 'Admin', 'Sales']) 

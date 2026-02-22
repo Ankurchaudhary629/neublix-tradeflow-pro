@@ -36,176 +36,171 @@
     </style>
 </head>
 <body>
-    <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container-fluid">
             <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
-                <i class="fas fa-chart-line me-2"></i>
-                TradeFlow Pro
+                <i class="fas fa-chart-line me-2"></i> TradeFlow Pro
             </a>
             <div class="navbar-nav ms-auto">
-                <span class="navbar-text me-3">
-                    Edit Supplier
-                </span>
+                <span class="navbar-text me-3">Edit Supplier</span>
                 <a class="btn btn-outline-light" href="{{ url_for('main.logout') }}">
                     <i class="fas fa-sign-out-alt me-1"></i>Logout
                 </a>
             </div>
         </div>
     </nav>
-    
-    <!-- Main Content -->
-    <div class="container mt-4">
-        <!-- Back to Suppliers -->
-        <a href="{{ url_for('main.suppliers') }}" class="back-link mb-3 d-inline-block">
-            <i class="fas fa-arrow-left me-1"></i> Back to Suppliers
-        </a>
-        
-        <!-- Flash Messages -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+
+    <div id="dynamic-content">
+        <span id="page-title-text" style="display: none;">Edit Supplier</span>
+        <div class="container mt-4">
+            <!-- Back to Suppliers (dynamic) -->
+            <a href="{{ url_for('main.suppliers') }}" class="back-link mb-3 d-inline-block" data-dynamic>
+                <i class="fas fa-arrow-left me-1"></i> Back to Suppliers
+            </a>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="content-card">
+                <h4><i class="fas fa-truck me-2"></i>Edit Supplier</h4>
+                <p class="text-muted">Update supplier details</p>
+
+                <form method="POST" action="{{ url_for('main.edit_supplier', id=supplier.id) }}">
+                    <!-- Basic Information -->
+                    <h5 class="mb-3">Basic Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="supplier_code" class="form-label">Supplier Code *</label>
+                            <input type="text" class="form-control" id="supplier_code" name="supplier_code" 
+                                   value="{{ supplier.supplier_code }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="supplier_name" class="form-label">Supplier Name *</label>
+                            <input type="text" class="form-control" id="supplier_name" name="supplier_name" 
+                                   value="{{ supplier.supplier_name }}" required>
+                        </div>
                     </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-        
-        <!-- Edit Form -->
-        <div class="content-card">
-            <h4><i class="fas fa-truck me-2"></i>Edit Supplier</h4>
-            <p class="text-muted">Update supplier details</p>
-            
-            <form method="POST" action="{{ url_for('main.edit_supplier', id=supplier.id) }}">
-                <!-- Basic Information -->
-                <h5 class="mb-3">Basic Information</h5>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="supplier_code" class="form-label">Supplier Code *</label>
-                        <input type="text" class="form-control" id="supplier_code" name="supplier_code" 
-                               value="{{ supplier.supplier_code }}" required>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="supplier_type" class="form-label">Supplier Type</label>
+                            <select class="form-control" id="supplier_type" name="supplier_type" required>
+                                <option value="">Select Type</option>
+                                {% for type in supplier_types %}
+                                    <option value="{{ type.id }}" {% if supplier.supplier_type_id == type.id %}selected{% endif %}>
+                                        {{ type.type_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-control" id="status" name="status">
+                                <option value="Active" {% if supplier.status == 'Active' %}selected{% endif %}>Active</option>
+                                <option value="Inactive" {% if supplier.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="supplier_name" class="form-label">Supplier Name *</label>
-                        <input type="text" class="form-control" id="supplier_name" name="supplier_name" 
-                               value="{{ supplier.supplier_name }}" required>
+
+                    <!-- Tax Information -->
+                    <h5 class="mb-3 mt-4">Tax Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="gst_number" class="form-label">GST Number</label>
+                            <input type="text" class="form-control" id="gst_number" name="gst_number" 
+                                   value="{{ supplier.gst_number }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="pan_number" class="form-label">PAN Number</label>
+                            <input type="text" class="form-control" id="pan_number" name="pan_number" 
+                                   value="{{ supplier.pan_number }}">
+                        </div>
                     </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="supplier_type" class="form-label">Supplier Type</label>
-                        <select class="form-control" id="supplier_type" name="supplier_type" required>
-                         <option value="">Select Type</option>
-                           {% for type in supplier_types %}
-                         <option value="{{ type.id }}" {% if supplier.supplier_type_id == type.id %}selected{% endif %}>
-                           {{ type.type_name }}
-                         </option>
-                          {% endfor %}
-                        </select>
+
+                    <!-- Contact Information -->
+                    <h5 class="mb-3 mt-4">Contact Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   value="{{ supplier.phone }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ supplier.email }}">
+                        </div>
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="status" class="form-label">Status</label>
-                        <select class="form-control" id="status" name="status">
-                            <option value="Active" {% if supplier.status == 'Active' %}selected{% endif %}>Active</option>
-                            <option value="Inactive" {% if supplier.status == 'Inactive' %}selected{% endif %}>Inactive</option>
-                        </select>
+
+                    <!-- Address Information -->
+                    <h5 class="mb-3 mt-4">Address Information</h5>
+                    <div class="mb-3">
+                        <label for="address_line1" class="form-label">Address Line 1</label>
+                        <input type="text" class="form-control" id="address_line1" name="address_line1" 
+                               value="{{ supplier.address_line1 }}">
                     </div>
-                </div>
-                
-                <!-- Tax Information -->
-                <h5 class="mb-3 mt-4">Tax Information</h5>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="gst_number" class="form-label">GST Number</label>
-                        <input type="text" class="form-control" id="gst_number" name="gst_number" 
-                               value="{{ supplier.gst_number }}">
+                    <div class="mb-3">
+                        <label for="address_line2" class="form-label">Address Line 2</label>
+                        <input type="text" class="form-control" id="address_line2" name="address_line2" 
+                               value="{{ supplier.address_line2 }}">
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="pan_number" class="form-label">PAN Number</label>
-                        <input type="text" class="form-control" id="pan_number" name="pan_number" 
-                               value="{{ supplier.pan_number }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="city" class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" name="city" 
+                                   value="{{ supplier.city }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="state" class="form-label">State</label>
+                            <input type="text" class="form-control" id="state" name="state" 
+                                   value="{{ supplier.state }}">
+                        </div>
                     </div>
-                </div>
-                
-                <!-- Contact Information -->
-                <h5 class="mb-3 mt-4">Contact Information</h5>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="phone" class="form-label">Phone</label>
-                        <input type="tel" class="form-control" id="phone" name="phone" 
-                               value="{{ supplier.phone }}">
+
+                    <!-- Bank Information -->
+                    <h5 class="mb-3 mt-4">Bank Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="bank_name" class="form-label">Bank Name</label>
+                            <input type="text" class="form-control" id="bank_name" name="bank_name" 
+                                   value="{{ supplier.bank_name }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="account_number" class="form-label">Account Number</label>
+                            <input type="text" class="form-control" id="account_number" name="account_number" 
+                                   value="{{ supplier.account_number }}">
+                        </div>
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" 
-                               value="{{ supplier.email }}">
+                    <div class="mb-3">
+                        <label for="ifsc_code" class="form-label">IFSC Code</label>
+                        <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" 
+                               value="{{ supplier.ifsc_code }}">
                     </div>
-                </div>
-                
-                <!-- Address Information -->
-                <h5 class="mb-3 mt-4">Address Information</h5>
-                <div class="mb-3">
-                    <label for="address_line1" class="form-label">Address Line 1</label>
-                    <input type="text" class="form-control" id="address_line1" name="address_line1" 
-                           value="{{ supplier.address_line1 }}">
-                </div>
-                
-                <div class="mb-3">
-                    <label for="address_line2" class="form-label">Address Line 2</label>
-                    <input type="text" class="form-control" id="address_line2" name="address_line2" 
-                           value="{{ supplier.address_line2 }}">
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="city" class="form-label">City</label>
-                        <input type="text" class="form-control" id="city" name="city" 
-                               value="{{ supplier.city }}">
+
+                    <!-- Form Actions -->
+                    <div class="mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> Update Supplier
+                        </button>
+                        <!-- Cancel (dynamic) -->
+                        <a href="{{ url_for('main.suppliers') }}" class="btn btn-secondary" data-dynamic>
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="state" class="form-label">State</label>
-                        <input type="text" class="form-control" id="state" name="state" 
-                               value="{{ supplier.state }}">
-                    </div>
-                </div>
-                
-                <!-- Bank Information -->
-                <h5 class="mb-3 mt-4">Bank Information</h5>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="bank_name" class="form-label">Bank Name</label>
-                        <input type="text" class="form-control" id="bank_name" name="bank_name" 
-                               value="{{ supplier.bank_name }}">
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="account_number" class="form-label">Account Number</label>
-                        <input type="text" class="form-control" id="account_number" name="account_number" 
-                               value="{{ supplier.account_number }}">
-                    </div>
-                </div>
-                
-                <div class="mb-3">
-                    <label for="ifsc_code" class="form-label">IFSC Code</label>
-                    <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" 
-                           value="{{ supplier.ifsc_code }}">
-                </div>
-                
-                <!-- Form Actions -->
-                <div class="mt-4 pt-3 border-top">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save me-1"></i> Update Supplier
-                    </button>
-                    <a href="{{ url_for('main.suppliers') }}" class="btn btn-secondary">
-                        <i class="fas fa-times me-1"></i> Cancel
-                    </a>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Auto-dismiss alerts after 5 seconds

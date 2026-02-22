@@ -1,408 +1,445 @@
-{% extends "base.html" %}
-
-{% block title %}Add Shipment{% endblock %}
-
-{% block content %}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-plus-circle"></i> Add New Shipment</h1>
-        <a href="{{ url_for('main.logistics_dashboard') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Back
-        </a>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Shipment Information</h5>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Shipment - TradeFlow Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .back-link {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
+                <i class="fas fa-chart-line me-2"></i> TradeFlow Pro
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Add Shipment</span>
+                <a class="btn btn-outline-light" href="{{ url_for('main.logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
         </div>
-        <div class="card-body">
-            <form method="POST" action="{{ url_for('main.add_new_shipment') }}">
-                <div class="row">
-                    <div class="col-md-6">
-                        <h6 class="text-primary mb-3"><i class="fas fa-info-circle"></i> Basic Information</h6>
-                        
-                        <div class="mb-3">
-                            <label for="shipment_type" class="form-label">Shipment Type *</label>
-                            <select class="form-control" id="shipment_type" name="shipment_type" required>
-                                <option value="Road">Road</option>
-                                <option value="Sea">Sea</option>
-                                <option value="Air">Air</option>
-                                <option value="Rail">Rail</option>
-                            </select>
-                        </div>
+    </nav>
 
-                        <div class="mb-3">
-                            <label for="transport_mode" class="form-label">Transport Mode</label>
-                            <input type="text" class="form-control" id="transport_mode" 
-                                   name="transport_mode" placeholder="e.g., FCL, LCL, Express">
-                        </div>
+    <div id="dynamic-content">
+        <span id="page-title-text" style="display: none;">Add Shipment</span>
+        <div class="container-fluid mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-plus-circle"></i> Add New Shipment</h1>
+                <a href="{{ url_for('main.logistics_dashboard') }}" class="btn btn-secondary" data-dynamic>
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
 
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="invoice_id" class="form-label">Sales Invoice</label>
-                                    <select class="form-control" id="invoice_id" name="invoice_id">
-                                        <option value="">-- Select --</option>
-                                        {% for invoice in sales_invoices %}
-                                        <option value="{{ invoice.id }}">
-                                            {{ invoice.invoice_number }}
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
+            <div class="form-card">
+                <h5 class="mb-3">Shipment Information</h5>
+                <form method="POST" action="{{ url_for('main.add_new_shipment') }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3"><i class="fas fa-info-circle"></i> Basic Information</h6>
+
+                            <div class="mb-3">
+                                <label for="shipment_type" class="form-label">Shipment Type *</label>
+                                <select class="form-control" id="shipment_type" name="shipment_type" required>
+                                    <option value="Road">Road</option>
+                                    <option value="Sea">Sea</option>
+                                    <option value="Air">Air</option>
+                                    <option value="Rail">Rail</option>
+                                </select>
                             </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="purchase_order_id" class="form-label">Purchase Order</label>
-                                    <select class="form-control" id="purchase_order_id" name="purchase_order_id">
-                                        <option value="">-- Select --</option>
-                                        {% for po in purchase_orders %}
-                                        <option value="{{ po.id }}">
-                                            {{ po.po_number }}
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
+
+                            <div class="mb-3">
+                                <label for="transport_mode" class="form-label">Transport Mode</label>
+                                <input type="text" class="form-control" id="transport_mode" 
+                                       name="transport_mode" placeholder="e.g., FCL, LCL, Express">
                             </div>
-                            <div class="col-md-4">
-    <div class="mb-3">
-        <label for="clearance_id" class="form-label">Custom Clearance</label>
-        <select class="form-control" id="clearance_id" name="clearance_id">
-            <option value="">-- Select --</option>
-            {% for clearance in custom_clearances %}
-            <option value="{{ clearance.id }}">
-                {{ clearance.display_text or 
-                   clearance.clearance_type + ' - ' + 
-                   (clearance.shipping_bill_number or clearance.bill_of_entry or clearance.bill_of_lading or 'No Ref') }}
-            </option>
-            {% endfor %}
-        </select>
-    </div>
-</div>
-                        </div>
 
-                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-truck"></i> Carrier Details</h6>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="carrier_name" class="form-label">Carrier Name</label>
-                                    <input type="text" class="form-control" id="carrier_name" 
-                                           name="carrier_name" placeholder="e.g., DHL, FedEx, Maersk">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="carrier_ref_number" class="form-label">Carrier Ref No.</label>
-                                    <input type="text" class="form-control" id="carrier_ref_number" 
-                                           name="carrier_ref_number" placeholder="Carrier reference number">
-                                </div>
-                            </div>
-                        </div>
-
-                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-map-marker-alt"></i> Locations</h6>
-                        
-                        <div class="mb-3">
-                            <label for="origin_location" class="form-label">Origin Location *</label>
-                            <input type="text" class="form-control" id="origin_location" 
-                                   name="origin_location" required placeholder="e.g., Mumbai Warehouse">
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="destination_location" class="form-label">Destination Location *</label>
-                            <input type="text" class="form-control" id="destination_location" 
-                                   name="destination_location" required placeholder="e.g., Delhi Customer">
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <h6 class="text-primary mb-3"><i class="fas fa-shipping-fast"></i> Transport Details</h6>
-                        
-                        <!-- Sea Freight -->
-                        <div id="seaDetails" class="transport-details" style="display: none;">
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="mb-3">
-                                        <label for="container_number" class="form-label">Container Number</label>
-                                        <input type="text" class="form-control" id="container_number" 
-                                               name="container_number" placeholder="e.g., MSCU1234567">
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label for="container_size" class="form-label">Container Size</label>
-                                        <select class="form-control" id="container_size" name="container_size">
+                                        <label for="invoice_id" class="form-label">Sales Invoice</label>
+                                        <select class="form-control" id="invoice_id" name="invoice_id">
                                             <option value="">-- Select --</option>
-                                            <option value="20FT">20FT</option>
-                                            <option value="40FT">40FT</option>
-                                            <option value="40HC">40HC</option>
+                                            {% for invoice in sales_invoices %}
+                                            <option value="{{ invoice.id }}">
+                                                {{ invoice.invoice_number }}
+                                            </option>
+                                            {% endfor %}
                                         </select>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="mb-3">
-                                        <label for="container_type" class="form-label">Container Type</label>
-                                        <select class="form-control" id="container_type" name="container_type">
+                                        <label for="purchase_order_id" class="form-label">Purchase Order</label>
+                                        <select class="form-control" id="purchase_order_id" name="purchase_order_id">
                                             <option value="">-- Select --</option>
-                                            <option value="Dry">Dry</option>
-                                            <option value="Reefer">Reefer</option>
-                                            <option value="Open Top">Open Top</option>
-                                            <option value="Flat Rack">Flat Rack</option>
+                                            {% for po in purchase_orders %}
+                                            <option value="{{ po.id }}">
+                                                {{ po.po_number }}
+                                            </option>
+                                            {% endfor %}
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="mb-3">
-                                        <label for="seal_number" class="form-label">Seal Number</label>
-                                        <input type="text" class="form-control" id="seal_number" 
-                                               name="seal_number" placeholder="Container seal number">
+                                        <label for="clearance_id" class="form-label">Custom Clearance</label>
+                                        <select class="form-control" id="clearance_id" name="clearance_id">
+                                            <option value="">-- Select --</option>
+                                            {% for clearance in custom_clearances %}
+                                            <option value="{{ clearance.id }}">
+                                                {{ clearance.display_text or 
+                                                   clearance.clearance_type + ' - ' + 
+                                                   (clearance.shipping_bill_number or clearance.bill_of_entry or clearance.bill_of_lading or 'No Ref') }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Air Freight -->
-                        <div id="airDetails" class="transport-details" style="display: none;">
+                            <h6 class="text-primary mt-4 mb-3"><i class="fas fa-truck"></i> Carrier Details</h6>
+
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="flight_number" class="form-label">Flight Number</label>
-                                        <input type="text" class="form-control" id="flight_number" 
-                                               name="flight_number" placeholder="e.g., AI101">
+                                        <label for="carrier_name" class="form-label">Carrier Name</label>
+                                        <input type="text" class="form-control" id="carrier_name" 
+                                               name="carrier_name" placeholder="e.g., DHL, FedEx, Maersk">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="airway_bill_number" class="form-label">Airway Bill No.</label>
-                                        <input type="text" class="form-control" id="airway_bill_number" 
-                                               name="airway_bill_number" placeholder="Airway bill number">
+                                        <label for="carrier_ref_number" class="form-label">Carrier Ref No.</label>
+                                        <input type="text" class="form-control" id="carrier_ref_number" 
+                                               name="carrier_ref_number" placeholder="Carrier reference number">
                                     </div>
                                 </div>
                             </div>
+
+                            <h6 class="text-primary mt-4 mb-3"><i class="fas fa-map-marker-alt"></i> Locations</h6>
+
+                            <div class="mb-3">
+                                <label for="origin_location" class="form-label">Origin Location *</label>
+                                <input type="text" class="form-control" id="origin_location" 
+                                       name="origin_location" required placeholder="e.g., Mumbai Warehouse">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="destination_location" class="form-label">Destination Location *</label>
+                                <input type="text" class="form-control" id="destination_location" 
+                                       name="destination_location" required placeholder="e.g., Delhi Customer">
+                            </div>
                         </div>
 
-                        <!-- Road Transport -->
-                        <div id="roadDetails" class="transport-details">
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3"><i class="fas fa-shipping-fast"></i> Transport Details</h6>
+
+                            <!-- Sea Freight -->
+                            <div id="seaDetails" class="transport-details" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="container_number" class="form-label">Container Number</label>
+                                            <input type="text" class="form-control" id="container_number" 
+                                                   name="container_number" placeholder="e.g., MSCU1234567">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="container_size" class="form-label">Container Size</label>
+                                            <select class="form-control" id="container_size" name="container_size">
+                                                <option value="">-- Select --</option>
+                                                <option value="20FT">20FT</option>
+                                                <option value="40FT">40FT</option>
+                                                <option value="40HC">40HC</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="container_type" class="form-label">Container Type</label>
+                                            <select class="form-control" id="container_type" name="container_type">
+                                                <option value="">-- Select --</option>
+                                                <option value="Dry">Dry</option>
+                                                <option value="Reefer">Reefer</option>
+                                                <option value="Open Top">Open Top</option>
+                                                <option value="Flat Rack">Flat Rack</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="seal_number" class="form-label">Seal Number</label>
+                                            <input type="text" class="form-control" id="seal_number" 
+                                                   name="seal_number" placeholder="Container seal number">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Air Freight -->
+                            <div id="airDetails" class="transport-details" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="flight_number" class="form-label">Flight Number</label>
+                                            <input type="text" class="form-control" id="flight_number" 
+                                                   name="flight_number" placeholder="e.g., AI101">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="airway_bill_number" class="form-label">Airway Bill No.</label>
+                                            <input type="text" class="form-control" id="airway_bill_number" 
+                                                   name="airway_bill_number" placeholder="Airway bill number">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Road Transport -->
+                            <div id="roadDetails" class="transport-details">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="vehicle_number" class="form-label">Vehicle Number</label>
+                                            <input type="text" class="form-control" id="vehicle_number" 
+                                                   name="vehicle_number" placeholder="e.g., MH01AB1234">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="lr_number" class="form-label">LR Number</label>
+                                            <input type="text" class="form-control" id="lr_number" 
+                                                   name="lr_number" placeholder="Lorry receipt number">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h6 class="text-primary mt-4 mb-3"><i class="fas fa-calendar-alt"></i> Dates & Tracking</h6>
+
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="vehicle_number" class="form-label">Vehicle Number</label>
-                                        <input type="text" class="form-control" id="vehicle_number" 
-                                               name="vehicle_number" placeholder="e.g., MH01AB1234">
+                                        <label for="estimated_departure" class="form-label">Estimated Departure</label>
+                                        <input type="date" class="form-control" id="estimated_departure" 
+                                              name="estimated_departure">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="lr_number" class="form-label">LR Number</label>
-                                        <input type="text" class="form-control" id="lr_number" 
-                                               name="lr_number" placeholder="Lorry receipt number">
+                                        <label for="estimated_arrival" class="form-label">Estimated Arrival</label>
+                                        <input type="date" class="form-control" id="estimated_arrival" 
+                                            name="estimated_arrival">
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-calendar-alt"></i> Dates & Tracking</h6>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="estimated_departure" class="form-label">Estimated Departure</label>
-                                    <input type="date" class="form-control" id="estimated_departure" 
-                                          name="estimated_departure">
-                                </div>
+                            <div class="mb-3">
+                                <label for="tracking_number" class="form-label">Tracking Number</label>
+                                <input type="text" class="form-control" id="tracking_number" 
+                                       name="tracking_number" placeholder="Carrier tracking number">
                             </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="estimated_arrival" class="form-label">Estimated Arrival</label>
-                                    <input type="date" class="form-control" id="estimated_arrival" 
-                                        name="estimated_arrival">
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="mb-3">
-                            <label for="tracking_number" class="form-label">Tracking Number</label>
-                            <input type="text" class="form-control" id="tracking_number" 
-                                   name="tracking_number" placeholder="Carrier tracking number">
-                        </div>
+                            <h6 class="text-primary mt-4 mb-3"><i class="fas fa-box"></i> Package Details</h6>
 
-                        <h6 class="text-primary mt-4 mb-3"><i class="fas fa-box"></i> Package Details</h6>
-                        
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="no_of_packages" class="form-label">No. of Packages</label>
-                                    <input type="number" class="form-control" id="no_of_packages" 
-                                           name="no_of_packages" value="1" min="1">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="no_of_packages" class="form-label">No. of Packages</label>
+                                        <input type="number" class="form-control" id="no_of_packages" 
+                                               name="no_of_packages" value="1" min="1">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-8">
-                                <div class="mb-3">
-                                    <label for="package_type" class="form-label">Package Type</label>
-                                    <input type="text" class="form-control" id="package_type" 
-                                           name="package_type" placeholder="e.g., Cartons, Pallets, Drums">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="weight" class="form-label">Weight</label>
-                                    <div class="input-group">
-                                        <input type="number" step="0.001" class="form-control" id="weight" 
-                                               name="weight" value="0" min="0">
-                                        <select class="form-control" id="weight_unit" name="weight_unit" style="max-width: 100px;">
-                                            <option value="KG">KG</option>
-                                            <option value="LB">LB</option>
-                                            <option value="TON">TON</option>
-                                        </select>
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label for="package_type" class="form-label">Package Type</label>
+                                        <input type="text" class="form-control" id="package_type" 
+                                               name="package_type" placeholder="e.g., Cartons, Pallets, Drums">
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="volume" class="form-label">Volume</label>
-                                    <div class="input-group">
-                                        <input type="number" step="0.001" class="form-control" id="volume" 
-                                               name="volume" value="0" min="0">
-                                        <select class="form-control" id="volume_unit" name="volume_unit" style="max-width: 100px;">
-                                            <option value="CBM">CBM</option>
-                                            <option value="CBFT">CBFT</option>
-                                        </select>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="weight" class="form-label">Weight</label>
+                                        <div class="input-group">
+                                            <input type="number" step="0.001" class="form-control" id="weight" 
+                                                   name="weight" value="0" min="0">
+                                            <select class="form-control" id="weight_unit" name="weight_unit" style="max-width: 100px;">
+                                                <option value="KG">KG</option>
+                                                <option value="LB">LB</option>
+                                                <option value="TON">TON</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="volume" class="form-label">Volume</label>
+                                        <div class="input-group">
+                                            <input type="number" step="0.001" class="form-control" id="volume" 
+                                                   name="volume" value="0" min="0">
+                                            <select class="form-control" id="volume_unit" name="volume_unit" style="max-width: 100px;">
+                                                <option value="CBM">CBM</option>
+                                                <option value="CBFT">CBFT</option>
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="row mt-3">
-                    <div class="col-md-12">
-                        <h6 class="text-primary mb-3"><i class="fas fa-money-bill-wave"></i> Cost Details</h6>
-                        
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="freight_cost" class="form-label">Freight Cost (₹)</label>
-                                    <input type="number" step="0.01" class="form-control" id="freight_cost" 
-                                           name="freight_cost" value="0" min="0">
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <h6 class="text-primary mb-3"><i class="fas fa-money-bill-wave"></i> Cost Details</h6>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="freight_cost" class="form-label">Freight Cost (₹)</label>
+                                        <input type="number" step="0.01" class="form-control" id="freight_cost" 
+                                               name="freight_cost" value="0" min="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="insurance_cost" class="form-label">Insurance (₹)</label>
+                                        <input type="number" step="0.01" class="form-control" id="insurance_cost" 
+                                               name="insurance_cost" value="0" min="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="handling_charges" class="form-label">Handling (₹)</label>
+                                        <input type="number" step="0.01" class="form-control" id="handling_charges" 
+                                               name="handling_charges" value="0" min="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="other_charges" class="form-label">Other Charges (₹)</label>
+                                        <input type="number" step="0.01" class="form-control" id="other_charges" 
+                                               name="other_charges" value="0" min="0">
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="insurance_cost" class="form-label">Insurance (₹)</label>
-                                    <input type="number" step="0.01" class="form-control" id="insurance_cost" 
-                                           name="insurance_cost" value="0" min="0">
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="handling_charges" class="form-label">Handling (₹)</label>
-                                    <input type="number" step="0.01" class="form-control" id="handling_charges" 
-                                           name="handling_charges" value="0" min="0">
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="other_charges" class="form-label">Other Charges (₹)</label>
-                                    <input type="number" step="0.01" class="form-control" id="other_charges" 
-                                           name="other_charges" value="0" min="0">
+
+                            <div class="card bg-light mb-3">
+                                <div class="card-body py-2">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Total Cost:</strong>
+                                        <strong id="total_cost_display">₹0.00</strong>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="card bg-light mb-3">
-                            <div class="card-body py-2">
-                                <div class="d-flex justify-content-between">
-                                    <strong>Total Cost:</strong>
-                                    <strong id="total_cost_display">₹0.00</strong>
-                                </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-control" id="status" name="status">
+                                    <option value="Pending" selected>Pending</option>
+                                    <option value="Booked">Booked</option>
+                                    <option value="In Transit">In Transit</option>
+                                    <option value="Delivered">Delivered</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                          placeholder="Any shipment notes..."></textarea>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="row mt-3">
-                    <div class="col-md-12">
-                        <div class="mb-3">
-                            <label for="status" class="form-label">Status</label>
-                            <select class="form-control" id="status" name="status">
-                                <option value="Pending" selected>Pending</option>
-                                <option value="Booked">Booked</option>
-                                <option value="In Transit">In Transit</option>
-                                <option value="Delivered">Delivered</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="notes" class="form-label">Notes</label>
-                            <textarea class="form-control" id="notes" name="notes" rows="3" 
-                                      placeholder="Any shipment notes..."></textarea>
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="d-flex justify-content-end">
+                                <a href="{{ url_for('main.logistics_dashboard') }}" 
+                                   class="btn btn-secondary me-2" data-dynamic>
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Save Shipment
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                <div class="row mt-4">
-                    <div class="col-md-12">
-                        <div class="d-flex justify-content-end">
-                            <a href="{{ url_for('main.logistics_dashboard') }}" 
-                               class="btn btn-secondary me-2">
-                                <i class="fas fa-times"></i> Cancel
-                            </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Save Shipment
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
-</div>
 
-<script>
-// Show/hide transport details based on shipment type
-document.getElementById('shipment_type').addEventListener('change', function() {
-    const type = this.value;
-    
-    // Hide all transport details
-    document.querySelectorAll('.transport-details').forEach(div => {
-        div.style.display = 'none';
-    });
-    
-    // Show relevant details
-    if (type === 'Sea') {
-        document.getElementById('seaDetails').style.display = 'block';
-    } else if (type === 'Air') {
-        document.getElementById('airDetails').style.display = 'block';
-    } else if (type === 'Road' || type === 'Rail') {
-        document.getElementById('roadDetails').style.display = 'block';
-    }
-});
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Show/hide transport details based on shipment type
+        document.getElementById('shipment_type').addEventListener('change', function() {
+            const type = this.value;
+            document.querySelectorAll('.transport-details').forEach(div => {
+                div.style.display = 'none';
+            });
+            if (type === 'Sea') {
+                document.getElementById('seaDetails').style.display = 'block';
+            } else if (type === 'Air') {
+                document.getElementById('airDetails').style.display = 'block';
+            } else if (type === 'Road' || type === 'Rail') {
+                document.getElementById('roadDetails').style.display = 'block';
+            }
+        });
 
-// Calculate total cost
-function calculateTotalCost() {
-    const freight = parseFloat(document.getElementById('freight_cost').value) || 0;
-    const insurance = parseFloat(document.getElementById('insurance_cost').value) || 0;
-    const handling = parseFloat(document.getElementById('handling_charges').value) || 0;
-    const other = parseFloat(document.getElementById('other_charges').value) || 0;
-    const total = freight + insurance + handling + other;
-    document.getElementById('total_cost_display').textContent = '₹' + total.toFixed(2);
-}
+        // Calculate total cost
+        function calculateTotalCost() {
+            const freight = parseFloat(document.getElementById('freight_cost').value) || 0;
+            const insurance = parseFloat(document.getElementById('insurance_cost').value) || 0;
+            const handling = parseFloat(document.getElementById('handling_charges').value) || 0;
+            const other = parseFloat(document.getElementById('other_charges').value) || 0;
+            const total = freight + insurance + handling + other;
+            document.getElementById('total_cost_display').textContent = '₹' + total.toFixed(2);
+        }
 
-// Add event listeners for cost calculation
-['freight_cost', 'insurance_cost', 'handling_charges', 'other_charges'].forEach(id => {
-    document.getElementById(id).addEventListener('input', calculateTotalCost);
-});
+        ['freight_cost', 'insurance_cost', 'handling_charges', 'other_charges'].forEach(id => {
+            document.getElementById(id).addEventListener('input', calculateTotalCost);
+        });
 
-// Initialize on page load
-document.addEventListener('DOMContentLoaded', function() {
-    calculateTotalCost();
-    // Trigger change to show correct transport details
-    document.getElementById('shipment_type').dispatchEvent(new Event('change'));
-});
-</script>
-{% endblock %}
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateTotalCost();
+            document.getElementById('shipment_type').dispatchEvent(new Event('change'));
+        });
+    </script>
+</body>
+</html>

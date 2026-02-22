@@ -23,6 +23,7 @@
             --text-primary: #1e293b;
             --text-secondary: #64748b;
             --border-light: #e2e8f0;
+            --ribbon-color: #4f46e5;
         }
 
         body {
@@ -48,8 +49,49 @@
             left: 0;
             bottom: 0;
             overflow-y: auto;
-            transition: all 0.3s;
+            transition: width 0.3s ease, padding 0.3s ease;
             box-shadow: 4px 0 20px -10px rgba(0,0,0,0.05);
+            /* Ribbon effect: vertical line on the left edge */
+            position: relative;
+            z-index: 100;
+        }
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary), var(--primary-light));
+            border-radius: 0 4px 4px 0;
+            box-shadow: 2px 0 10px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Collapsed state */
+        .sidebar.collapsed {
+            width: 80px;
+            padding: 28px 10px;
+        }
+        .sidebar.collapsed .sidebar-header h2,
+        .sidebar.collapsed .sidebar-header p,
+        .sidebar.collapsed .user-info h5,
+        .sidebar.collapsed .user-info p,
+        .sidebar.collapsed .nav-link span {
+            display: none;
+        }
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 12px 0;
+        }
+        .sidebar.collapsed .nav-link i {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .sidebar.collapsed .user-profile {
+            justify-content: center;
+        }
+        .sidebar.collapsed .user-avatar {
+            margin: 0 auto;
         }
 
         .sidebar-header {
@@ -147,27 +189,140 @@
         /* Main Content */
         .main-content {
             flex: 1;
-            margin-left: 280px;
-            padding: 30px;
+            margin-left: 18px;
+            padding: 10px;
+            transition: margin-left 0.3s ease;
+        }
+        .main-content.expanded {
+            margin-left: 80px;
         }
 
-        /* Top Bar */
+        /* Top Bar with Header Ribbon and Toggle Button */
         .top-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-bottom: 32px;
+            position: relative;
+            padding-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+        /* Header ribbon – a thin gradient line under the top bar */
+        .top-bar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light), transparent);
+            border-radius: 2px;
+            transition: opacity 0.3s ease;
         }
 
-        .page-title h1 {
-            font-size: 1.8rem;
-            font-weight: 600;
-            margin: 0;
+        /* Collapsed top bar */
+        .top-bar.collapsed {
+            margin-bottom: 8px;
+            padding-bottom: 0;
+        }
+        .top-bar.collapsed .page-title,
+        .top-bar.collapsed .logout-btn,
+        .top-bar.collapsed .more-dropdown-btn {
+            display: none;
+        }
+        .top-bar.collapsed::after {
+            opacity: 0;
         }
 
-        .page-title p {
-            color: var(--text-secondary);
-            margin: 4px 0 0;
+        /* Left side container for dropdown */
+        .left-actions {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        /* More dropdown button */
+        .more-dropdown-btn {
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 10px 16px;
+            color: var(--text-primary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .more-dropdown-btn:hover {
+            background: #f8fafc;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Dropdown menu */
+        .more-dropdown {
+            position: absolute;
+            top: 120%;
+            left: 0;
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            min-width: 200px;
+            padding: 8px 0;
+            z-index: 1000;
+            display: none;
+        }
+        .more-dropdown.show {
+            display: block;
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: background 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+        .dropdown-item:hover {
+            background: #f1f5f9;
+        }
+        .dropdown-item i {
+            color: var(--primary);
+            width: 20px;
+        }
+
+        /* Right side actions */
+        .right-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .top-toggle {
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 10px 16px;
+            color: var(--primary);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .top-toggle:hover {
+            background: #f8fafc;
+            border-color: var(--primary);
         }
 
         .logout-btn {
@@ -188,6 +343,17 @@
             background: #f8fafc;
             border-color: var(--primary);
             color: var(--primary);
+        }
+
+        .page-title h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .page-title p {
+            color: var(--text-secondary);
+            margin: 4px 0 0;
         }
 
         /* Stat Cards */
@@ -431,13 +597,14 @@
             }
             .main-content { margin-left: 0; }
             .row-grid { grid-template-columns: 1fr; }
+            .sidebar.collapsed { width: 100%; }
         }
     </style>
 </head>
 <body>
     <div class="dashboard">
-        <!-- Sidebar -->
-        <aside class="sidebar">
+        <!-- Sidebar with left ribbon -->
+        <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <h2>TradeFlow Pro</h2>
                 <p>Enterprise Trading</p>
@@ -454,207 +621,293 @@
             </div>
 
             <ul class="nav-menu">
+                <!-- Dashboard always visible -->
                 <li class="nav-item">
-                    <a href="{{ url_for('main.dashboard') }}" class="nav-link active">
-                        <i class="fas fa-chart-pie"></i> Dashboard
+                    <a href="{{ url_for('main.dashboard') }}" class="nav-link active" data-dynamic>
+                        <i class="fas fa-chart-pie"></i> <span>Dashboard</span>
                     </a>
                 </li>
+                <!-- Conditional navigation using menu_permissions -->
+                {% if menu_permissions.employees %}
                 <li class="nav-item">
-                    <a href="{{ url_for('main.employees') }}" class="nav-link">
-                        <i class="fas fa-users"></i> Employees
+                    <a href="{{ url_for('main.employees') }}" class="nav-link" data-dynamic>
+                        <i class="fas fa-users"></i> <span>Employees</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if menu_permissions.companies %}
                 <li class="nav-item">
-                    <a href="{{ url_for('main.companies') }}" class="nav-link">
-                        <i class="fas fa-building"></i> Companies
+                    <a href="{{ url_for('main.companies') }}" class="nav-link" data-dynamic>
+                        <i class="fas fa-building"></i> <span>Companies</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if menu_permissions.customers %}
                 <li class="nav-item">
-                    <a href="{{ url_for('main.customers') }}" class="nav-link">
-                        <i class="fas fa-user-tie"></i> Customers
+                    <a href="{{ url_for('main.customers') }}" class="nav-link" data-dynamic>
+                        <i class="fas fa-user-tie"></i> <span>Customers</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if menu_permissions.suppliers %}
                 <li class="nav-item">
-                    <a href="{{ url_for('main.suppliers') }}" class="nav-link">
-                        <i class="fas fa-truck"></i> Suppliers
+                    <a href="{{ url_for('main.suppliers') }}" class="nav-link" data-dynamic>
+                        <i class="fas fa-truck"></i> <span>Suppliers</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if menu_permissions.sales or menu_permissions.purchase %}
                 <li class="nav-item">
-                    <a href="{{ url_for('main.transactions') }}" class="nav-link">
-                        <i class="fas fa-exchange-alt"></i> Transactions
+                    <a href="{{ url_for('main.transactions') }}" class="nav-link" data-dynamic>
+                        <i class="fas fa-exchange-alt"></i> <span>Transactions</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if menu_permissions.reports %}
                 <li class="nav-item">
-                    <a href="{{ url_for('main.reports_index') }}" class="nav-link">
-                        <i class="fas fa-chart-bar"></i> Reports
+                    <a href="{{ url_for('main.reports_index') }}" class="nav-link" data-dynamic>
+                        <i class="fas fa-chart-bar"></i> <span>Reports</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if menu_permissions.inventory %}
                 <li class="nav-item">
-                    <a href="{{ url_for('main.inventory_dashboard') }}" class="nav-link">
-                        <i class="fas fa-warehouse"></i> Inventory
+                    <a href="{{ url_for('main.inventory_dashboard') }}" class="nav-link" data-dynamic>
+                        <i class="fas fa-warehouse"></i> <span>Inventory</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if menu_permissions.custom_clearance %}
                 <li class="nav-item">
-                    <a href="{{ url_for('main.custom_clearance_dashboard') }}" class="nav-link">
-                        <i class="fas fa-passport"></i> Customs
+                    <a href="{{ url_for('main.custom_clearance_dashboard') }}" class="nav-link" data-dynamic>
+                        <i class="fas fa-passport"></i> <span>Customs</span>
                     </a>
                 </li>
+                {% endif %}
+                {% if menu_permissions.logistics %}
                 <li class="nav-item">
-                    <a href="{{ url_for('main.logistics_dashboard') }}" class="nav-link">
-                        <i class="fas fa-shipping-fast"></i> Logistics
+                    <a href="{{ url_for('main.logistics_dashboard') }}" class="nav-link" data-dynamic>
+                        <i class="fas fa-shipping-fast"></i> <span>Logistics</span>
                     </a>
                 </li>
+                {% endif %}
             </ul>
         </aside>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <div class="top-bar">
+        <!-- Main Content with header ribbon -->
+        <main class="main-content" id="mainContent">
+            <div class="top-bar" id="topBar">
+                <!-- Left side with hidden dropdown for sidebar toggle -->
+                <div class="left-actions">
+                    <div class="more-dropdown-btn" id="moreDropdownBtn">
+                        <i class="fas fa-ellipsis-h"></i> More
+                    </div>
+                    <div class="more-dropdown" id="moreDropdown">
+                        <button class="dropdown-item" id="menuToggle">
+                            <i class="fas fa-bars"></i> Toggle Sidebar
+                        </button>
+                        <!-- Additional hidden items can be added here -->
+                    </div>
+                </div>
+
+                <!-- Page title (will be updated dynamically) -->
                 <div class="page-title">
-                    <h1>Dashboard</h1>
+                    <h1 id="page-title-heading">Dashboard</h1>
                     <p>Welcome back, {{ user.name if user else 'User' }}!</p>
                 </div>
-                <a href="{{ url_for('main.logout') }}" class="logout-btn">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </a>
-            </div>
 
-            <!-- Statistics Cards -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
-                    </div>
-                    <div class="stat-value">₹ {{ "%.2f"|format(stats.daily_sales) if stats and stats.daily_sales is defined else '0.00' }}</div>
-                    <div class="stat-label">Today's Sales</div>
-                    <div class="stat-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i> 12%</span> since yesterday</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon"><i class="fas fa-users"></i></div>
-                    </div>
-                    <div class="stat-value">{{ stats.employee_count if stats else 0 }}</div>
-                    <div class="stat-label">Total Employees</div>
-                    <div class="stat-trend"><span class="trend-up"><i class="fas fa-user-plus"></i> All Active</span></div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
-                    </div>
-                    <div class="stat-value">{{ stats.customer_count if stats else 0 }}</div>
-                    <div class="stat-label">Active Customers</div>
-                    <div class="stat-trend"><span class="trend-up"><i class="fas fa-chart-line"></i> Growing</span></div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon"><i class="fas fa-truck"></i></div>
-                    </div>
-                    <div class="stat-value">{{ stats.supplier_count if stats else 0 }}</div>
-                    <div class="stat-label">Verified Suppliers</div>
-                    <div class="stat-trend"><span class="trend-up"><i class="fas fa-check-circle"></i> All Verified</span></div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
-                    </div>
-                    <div class="stat-value">{{ stats.sales_count if stats else 0 }}</div>
-                    <div class="stat-label">Total Invoices</div>
-                    <div class="stat-trend"><span class="trend-up"><i class="fas fa-receipt"></i> All Time</span></div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
-                    </div>
-                    <div class="stat-value">{{ stats.purchase_count if stats else 0 }}</div>
-                    <div class="stat-label">Purchase Orders</div>
-                    <div class="stat-trend"><span class="trend-up"><i class="fas fa-box"></i> Orders Placed</span></div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon"><i class="fas fa-building"></i></div>
-                    </div>
-                    <div class="stat-value">{{ stats.company_count if stats else 0 }}</div>
-                    <div class="stat-label">Registered Companies</div>
-                    <div class="stat-trend"><span class="trend-up"><i class="fas fa-hotel"></i> Active</span></div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
-                    </div>
-                    <div class="stat-value">₹ {{ "%.2f"|format(stats.monthly_revenue) if stats and stats.monthly_revenue is defined else '0.00' }}</div>
-                    <div class="stat-label">Monthly Revenue</div>
-                    <div class="stat-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i> 8%</span> This month</div>
+                <!-- Right side actions -->
+                <div class="right-actions">
+                    <!-- Top bar toggle (chevron) moved to right -->
+                    <button class="top-toggle" id="topToggle">
+                        <i class="fas fa-chevron-up"></i> <span>Collapse top</span>
+                    </button>
+                    <a href="{{ url_for('main.logout') }}" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
                 </div>
             </div>
 
-            <!-- Chart & Recent Activity Row -->
-            <div class="row-grid">
-                <!-- Sales Chart Card -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3><i class="fas fa-chart-line"></i> Sales Trend</h3>
-                        <span class="text-muted small">Last 6 months</span>
+            <!-- Dynamic content container -->
+            <div id="dynamic-content">
+                <!-- Hidden title for dynamic updates -->
+                <span id="page-title-text" style="display: none;">Dashboard</span>
+
+                <!-- Statistics Cards (role‑based visibility) -->
+                <div class="stats-grid">
+                    <!-- Owner/Admin only stats -->
+                    {% if 'Owner' in roles or 'Admin' in roles %}
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        </div>
+                        <div class="stat-value">{{ stats.employee_count if stats else 0 }}</div>
+                        <div class="stat-label">Total Employees</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-user-plus"></i> All Active</span></div>
                     </div>
-                    <div class="chart-container">
-                        <canvas id="salesChart"></canvas>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-building"></i></div>
+                        </div>
+                        <div class="stat-value">{{ stats.company_count if stats else 0 }}</div>
+                        <div class="stat-label">Registered Companies</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-hotel"></i> Active</span></div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Sales / Owner/Admin stats -->
+                    {% if 'Sales' in roles or 'Owner' in roles or 'Admin' in roles %}
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+                        </div>
+                        <div class="stat-value">{{ stats.customer_count if stats else 0 }}</div>
+                        <div class="stat-label">Active Customers</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-chart-line"></i> Growing</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                        </div>
+                        <div class="stat-value">{{ stats.sales_count if stats else 0 }}</div>
+                        <div class="stat-label">Total Invoices</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-receipt"></i> All Time</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                        </div>
+                        <div class="stat-value">₹ {{ "%.2f"|format(stats.daily_sales) if stats and stats.daily_sales is defined else '0.00' }}</div>
+                        <div class="stat-label">Today's Sales</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i> 12%</span> since yesterday</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+                        </div>
+                        <div class="stat-value">₹ {{ "%.2f"|format(stats.monthly_revenue) if stats and stats.monthly_revenue is defined else '0.00' }}</div>
+                        <div class="stat-label">Monthly Revenue</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i> 8%</span> This month</div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Purchase / Owner/Admin stats -->
+                    {% if 'Purchase' in roles or 'Owner' in roles or 'Admin' in roles %}
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-truck"></i></div>
+                        </div>
+                        <div class="stat-value">{{ stats.supplier_count if stats else 0 }}</div>
+                        <div class="stat-label">Verified Suppliers</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-check-circle"></i> All Verified</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                        </div>
+                        <div class="stat-value">{{ stats.purchase_count if stats else 0 }}</div>
+                        <div class="stat-label">Purchase Orders</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-box"></i> Orders Placed</span></div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Accounts only (placeholder) -->
+                    {% if 'Accounts' in roles and not ('Owner' in roles or 'Admin' in roles or 'Sales' in roles or 'Purchase' in roles) %}
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                        </div>
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Receivables</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i> Coming soon</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+                        </div>
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Payables</div>
+                        <div class="stat-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i> Coming soon</span></div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Chart & Recent Activity Row -->
+                <div class="row-grid">
+                    <!-- Sales Trend Chart (visible to Sales, Owner, Admin) -->
+                    {% if 'Sales' in roles or 'Owner' in roles or 'Admin' in roles %}
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-line"></i> Sales Trend</h3>
+                            <span class="text-muted small">Last 6 months</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-line"></i> Sales Trend</h3>
+                        </div>
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-lock fa-2x mb-3"></i>
+                            <p>You do not have permission to view sales data.</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Recent Activity Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                            <a href="#" class="view-all">View all</a>
+                        </div>
+                        <ul class="activity-list">
+                            {% if recent_activities and recent_activities|length > 0 %}
+                                {% for activity in recent_activities[:5] %}
+                                <li class="activity-item">
+                                    <div class="activity-icon"><i class="fas fa-circle"></i></div>
+                                    <div class="activity-details">
+                                        <p>{{ activity.action }}</p>
+                                        <small>{{ activity.created_at.strftime('%Y-%m-%d %H:%M') if activity.created_at else '' }}</small>
+                                    </div>
+                                </li>
+                                {% endfor %}
+                            {% else %}
+                                <li class="activity-item">No recent activity</li>
+                            {% endif %}
+                        </ul>
                     </div>
                 </div>
 
-                <!-- Recent Activity Card -->
+                <!-- Recent Sales List (visible to Sales, Owner, Admin) -->
+                {% if 'Sales' in roles or 'Owner' in roles or 'Admin' in roles %}
                 <div class="card">
                     <div class="card-header">
-                        <h3><i class="fas fa-history"></i> Recent Activity</h3>
-                        <a href="#" class="view-all">View all</a>
+                        <h3><i class="fas fa-clock"></i> Recent Sales</h3>
                     </div>
-                    <ul class="activity-list">
-                        {% if recent_activities and recent_activities|length > 0 %}
-                            {% for activity in recent_activities[:5] %}
-                            <li class="activity-item">
-                                <div class="activity-icon"><i class="fas fa-circle"></i></div>
-                                <div class="activity-details">
-                                    <p>{{ activity.action }}</p>
-                                    <small>{{ activity.created_at.strftime('%Y-%m-%d %H:%M') if activity.created_at else '' }}</small>
+                    <ul class="sales-list">
+                        {% if recent_sales %}
+                            {% for sale in recent_sales %}
+                            <li class="sale-item">
+                                <div class="sale-info">
+                                    <h6>{{ sale.invoice_number }}</h6>
+                                    <small>{{ sale.customer_name or 'N/A' }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="sale-amount">₹ {{ "%.2f"|format(sale.total_amount) }}</div>
+                                    <span class="badge-{{ 'paid' if sale.status == 'Paid' else 'draft' }}">{{ sale.status }}</span>
                                 </div>
                             </li>
                             {% endfor %}
                         {% else %}
-                            <li class="activity-item">No recent activity</li>
+                            <li class="sale-item">No recent sales</li>
                         {% endif %}
                     </ul>
                 </div>
-            </div>
-
-            <!-- Recent Sales List -->
-            <div class="card">
-                <div class="card-header">
-                    <h3><i class="fas fa-clock"></i> Recent Sales</h3>
-                </div>
-                <ul class="sales-list">
-                    {% if recent_sales %}
-                        {% for sale in recent_sales %}
-                        <li class="sale-item">
-                            <div class="sale-info">
-                                <h6>{{ sale.invoice_number }}</h6>
-                                <small>{{ sale.customer_name or 'N/A' }}</small>
-                            </div>
-                            <div class="text-end">
-                                <div class="sale-amount">₹ {{ "%.2f"|format(sale.total_amount) }}</div>
-                                <span class="badge-{{ 'paid' if sale.status == 'Paid' else 'draft' }}">{{ sale.status }}</span>
-                            </div>
-                        </li>
-                        {% endfor %}
-                    {% else %}
-                        <li class="sale-item">No recent sales</li>
-                    {% endif %}
-                </ul>
-            </div>
+                {% endif %}
+            </div> <!-- end dynamic-content -->
 
             <footer class="footer">
                 <div class="d-flex justify-content-between align-items-center">
@@ -669,11 +922,69 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // Sales Chart
-        document.addEventListener('DOMContentLoaded', function() {
-            const ctx = document.getElementById('salesChart')?.getContext('2d');
-            if (ctx) {
-                new Chart(ctx, {
+        // More dropdown toggle
+        const moreBtn = document.getElementById('moreDropdownBtn');
+        const moreDropdown = document.getElementById('moreDropdown');
+
+        moreBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            moreDropdown.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!moreBtn.contains(e.target) && !moreDropdown.contains(e.target)) {
+                moreDropdown.classList.remove('show');
+            }
+        });
+
+        // Sidebar toggle (inside dropdown)
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            moreDropdown.classList.remove('show');
+        });
+
+        // Top bar toggle
+        const topToggle = document.getElementById('topToggle');
+        const topBar = document.getElementById('topBar');
+
+        topToggle.addEventListener('click', () => {
+            topBar.classList.toggle('collapsed');
+            const icon = topToggle.querySelector('i');
+            const span = topToggle.querySelector('span');
+            if (topBar.classList.contains('collapsed')) {
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+                span.textContent = 'Expand top';
+            } else {
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+                span.textContent = 'Collapse top';
+            }
+        });
+
+        // --- Global dynamic content loader ---
+        const contentContainer = document.getElementById('dynamic-content');
+        const pageTitleHeading = document.getElementById('page-title-heading');
+
+        function updatePageTitleFromContent() {
+            const titleSpan = document.getElementById('page-title-text');
+            if (titleSpan) {
+                pageTitleHeading.textContent = titleSpan.textContent;
+            }
+        }
+
+        function initPage() {
+            const chartCanvas = document.getElementById('salesChart');
+            if (chartCanvas) {
+                const existingChart = Chart.getChart(chartCanvas);
+                if (existingChart) existingChart.destroy();
+                new Chart(chartCanvas.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: {{ monthly_labels|tojson if monthly_labels else '[]' }},
@@ -693,23 +1004,77 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false }
-                        },
+                        plugins: { legend: { display: false } },
                         scales: {
                             y: {
                                 beginAtZero: true,
                                 grid: { color: '#e2e8f0' },
                                 ticks: { callback: (v) => '₹' + v }
                             },
-                            x: {
-                                grid: { display: false }
-                            }
+                            x: { grid: { display: false } }
                         }
                     }
                 });
             }
+        }
+
+        // Make loadPage globally accessible for AJAX handlers in child pages
+        window.loadPage = async function(url) {
+            try {
+                const response = await fetch(url, { credentials: 'include' });
+                if (response.redirected) {
+                    // If the server redirects (e.g., to login), follow it
+                    window.location.href = response.url;
+                    return;
+                }
+                if (!response.ok) throw new Error(`HTTP error ${response.status}`);
+
+                const html = await response.text();
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = html;
+
+                const newContent = tempDiv.querySelector('#dynamic-content');
+                if (newContent) {
+                    contentContainer.innerHTML = newContent.innerHTML;
+                } else {
+                    console.warn('Loaded page does not contain #dynamic-content');
+                }
+
+                const fetchedTitle = tempDiv.querySelector('title');
+                if (fetchedTitle) document.title = fetchedTitle.textContent;
+
+                updatePageTitleFromContent();
+
+                // Update active menu class
+                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                const activeLink = document.querySelector(`.nav-link[href="${url}"]`);
+                if (activeLink) activeLink.classList.add('active');
+
+                history.pushState({}, '', url);
+                initPage();
+            } catch (error) {
+                console.error('Error loading page:', error);
+            }
+        };
+
+        // Event delegation: listen for clicks on the document for data-dynamic links
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('[data-dynamic]');
+            if (link) {
+                e.preventDefault();
+                const url = link.getAttribute('href');
+                window.loadPage(url);
+            }
         });
+
+        // Handle back/forward buttons
+        window.addEventListener('popstate', function() {
+            window.loadPage(location.pathname);
+        });
+
+        // Initial page setup
+        updatePageTitleFromContent();
+        initPage();
     </script>
 </body>
 </html>

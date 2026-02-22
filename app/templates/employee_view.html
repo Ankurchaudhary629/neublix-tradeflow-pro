@@ -1,4 +1,3 @@
-<!-- templates/employee_view.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,154 +53,219 @@
     </style>
 </head>
 <body>
-    <!-- Navigation -->
+    <!-- Global Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container-fluid">
             <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
-                <i class="fas fa-chart-line me-2"></i>
-                TradeFlow Pro
+                <i class="fas fa-chart-line me-2"></i> TradeFlow Pro
             </a>
             <div class="navbar-nav ms-auto">
-                <span class="navbar-text me-3">
-                    Employee Details
-                </span>
+                <span class="navbar-text me-3">View Employee</span>
                 <a class="btn btn-outline-light" href="{{ url_for('main.logout') }}">
                     <i class="fas fa-sign-out-alt me-1"></i>Logout
                 </a>
             </div>
         </div>
     </nav>
-    
-    <!-- Main Content -->
-    <div class="container mt-4">
-        <!-- Back to Employees -->
-        <a href="{{ url_for('main.employees') }}" class="back-link mb-3 d-inline-block">
-            <i class="fas fa-arrow-left me-1"></i> Back to Employees
-        </a>
-        
-        <!-- Profile Card -->
-        <div class="profile-card">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4><i class="fas fa-user me-2"></i>Employee Profile</h4>
-                <span class="status-badge {% if employee.status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
-                    {{ employee.status }}
-                </span>
-            </div>
-            
-            <!-- Employee Info -->
-            <div class="row mb-4">
-                <div class="col-md-8">
-                    <h5>{{ employee.name }}</h5>
-                    <p class="text-muted">{{ employee.designation or 'No designation specified' }}</p>
+
+    <!-- Dynamic content container -->
+    <div id="dynamic-content">
+        <span id="page-title-text" style="display: none;">View Employee</span>
+        <div class="container mt-4">
+            <!-- Back to Employees (dynamic) -->
+            <a href="{{ url_for('main.employees') }}" class="back-link mb-3 d-inline-block" data-dynamic>
+                <i class="fas fa-arrow-left me-1"></i> Back to Employees
+            </a>
+
+            <div class="profile-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4><i class="fas fa-user me-2"></i>Employee Profile</h4>
+                    <span class="status-badge {% if employee.status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
+                        {{ employee.status }}
+                    </span>
                 </div>
-                <div class="col-md-4 text-end">
-                    <a href="{{ url_for('main.edit_employee', id=employee.id) }}" class="btn btn-primary">
-                        <i class="fas fa-edit me-1"></i> Edit Employee
-                    </a>
-                </div>
-            </div>
-            
-            <!-- Details Grid -->
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <span class="info-label">Employee ID:</span>
-                        <span class="info-value">{{ employee.employee_id }}</span>
+
+                <!-- Employee Info -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h5>{{ employee.name }}</h5>
+                        <p class="text-muted">{{ employee.designation or 'No designation specified' }}</p>
                     </div>
-                    <div class="mb-3">
-                        <span class="info-label">Email:</span>
-                        <span class="info-value">{{ employee.email }}</span>
-                    </div>
-                    <div class="mb-3">
-                        <span class="info-label">Phone:</span>
-                        <span class="info-value">{{ employee.phone or 'Not specified' }}</span>
+                    <div class="col-md-4 text-end">
+                        <a href="{{ url_for('main.edit_employee', id=employee.id) }}" class="btn btn-primary" data-dynamic>
+                            <i class="fas fa-edit me-1"></i> Edit Employee
+                        </a>
                     </div>
                 </div>
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <span class="info-label">Department:</span>
-                        <span class="info-value">{{ employee.department or 'Not specified' }}</span>
-                    </div>
-                    <div class="mb-3">
-                        <span class="info-label">Designation:</span>
-                        <span class="info-value">{{ employee.designation or 'Not specified' }}</span>
-                    </div>
-                    <div class="mb-3">
-                        <span class="info-label">Date of Joining:</span>
-                        <span class="info-value">
-                            {% if employee.date_of_joining %}
-                                {{ employee.date_of_joining }}
-                            {% else %}
-                                Not specified
-                            {% endif %}
-                        </span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Roles -->
-            {% if employee.roles %}
-            <div class="mt-4">
-                <h6><i class="fas fa-user-tag me-2"></i>Roles</h6>
-                <div>
-                    {% for role in employee.roles.split(', ') %}
-                    <span class="badge bg-info me-1">{{ role }}</span>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
-            
-            <!-- System Info -->
-            <div class="mt-4 pt-4 border-top">
-                <h6><i class="fas fa-info-circle me-2"></i>System Information</h6>
+
+                <!-- Details Grid -->
                 <div class="row">
                     <div class="col-md-6">
-                        <div class="mb-2">
-                            <small class="text-muted">Created At:</small>
-                            <div>{{ employee.created_at or 'N/A' }}</div>
+                        <div class="mb-3">
+                            <span class="info-label">Employee ID:</span>
+                            <span class="info-value">{{ employee.employee_id }}</span>
                         </div>
-                        <div class="mb-2">
-                            <small class="text-muted">Last Login:</small>
-                            <div>{{ employee.last_login or 'Never logged in' }}</div>
+                        <div class="mb-3">
+                            <span class="info-label">Email:</span>
+                            <span class="info-value">{{ employee.email }}</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="info-label">Phone:</span>
+                            <span class="info-value">{{ employee.phone or 'Not specified' }}</span>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="mb-2">
-                            <small class="text-muted">Failed Login Attempts:</small>
-                            <div>{{ employee.failed_login_attempts or 0 }}</div>
+                        <div class="mb-3">
+                            <span class="info-label">Department:</span>
+                            <span class="info-value">{{ employee.department_name or employee.department or 'Not specified' }}</span>
                         </div>
-                        <div class="mb-2">
-                            <small class="text-muted">Password Changed:</small>
-                            <div>{{ employee.password_changed_date or 'N/A' }}</div>
+                        <div class="mb-3">
+                            <span class="info-label">Designation:</span>
+                            <span class="info-value">{{ employee.designation or 'Not specified' }}</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="info-label">Date of Joining:</span>
+                            <span class="info-value">
+                                {% if employee.date_of_joining %}
+                                    {{ employee.date_of_joining }}
+                                {% else %}
+                                    Not specified
+                                {% endif %}
+                            </span>
                         </div>
                     </div>
                 </div>
-            </div>
-            
-            <!-- Action Buttons -->
-            <div class="mt-4 pt-4 border-top">
-                <div class="d-flex justify-content-between">
+
+                <!-- Roles -->
+                {% if employee.roles %}
+                <div class="mt-4">
+                    <h6><i class="fas fa-user-tag me-2"></i>Roles</h6>
                     <div>
-                        <a href="{{ url_for('main.edit_employee', id=employee.id) }}" class="btn btn-primary">
-                            <i class="fas fa-edit me-1"></i> Edit
-                        </a>
-                        {% if employee.email != 'admin@tradeflow.com' %}
-                        <form action="{{ url_for('main.delete_employee', id=employee.id) }}" method="POST" class="d-inline">
-                            <button type="submit" class="btn btn-danger ms-2" 
-                                    onclick="return confirm('Are you sure you want to deactivate this employee?');">
-                                <i class="fas fa-user-slash me-1"></i> Deactivate
-                            </button>
-                        </form>
-                        {% endif %}
+                        {% for role in employee.roles.split(', ') %}
+                        <span class="badge bg-info me-1">{{ role }}</span>
+                        {% endfor %}
                     </div>
-                    <a href="{{ url_for('main.employees') }}" class="btn btn-outline-secondary">
-                        <i class="fas fa-list me-1"></i> Back to List
-                    </a>
+                </div>
+                {% endif %}
+
+                <!-- System Info -->
+                <div class="mt-4 pt-4 border-top">
+                    <h6><i class="fas fa-info-circle me-2"></i>System Information</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <small class="text-muted">Created At:</small>
+                                <div>{{ employee.created_at or 'N/A' }}</div>
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-muted">Last Login:</small>
+                                <div>{{ employee.last_login or 'Never logged in' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <small class="text-muted">Failed Login Attempts:</small>
+                                <div>{{ employee.failed_login_attempts or 0 }}</div>
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-muted">Password Changed:</small>
+                                <div>{{ employee.password_changed_date or 'N/A' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-4 pt-4 border-top">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <a href="{{ url_for('main.edit_employee', id=employee.id) }}" class="btn btn-primary" data-dynamic>
+                                <i class="fas fa-edit me-1"></i> Edit
+                            </a>
+                            {% if employee.email != 'admin@tradeflow.com' %}
+                            <form action="{{ url_for('main.delete_employee', id=employee.id) }}" method="POST" class="delete-form" style="display: inline;">
+                                {% if csrf_token is defined %}
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                {% endif %}
+                                <button type="submit" class="btn btn-danger ms-2" 
+                                        onclick="return confirm('Are you sure you want to deactivate this employee?');">
+                                    <i class="fas fa-user-slash me-1"></i> Deactivate
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        <a href="{{ url_for('main.employees') }}" class="btn btn-outline-secondary" data-dynamic>
+                            <i class="fas fa-list me-1"></i> Back to List
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Handle delete form if present
+        document.querySelector('.delete-form')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!confirm('Are you sure you want to deactivate this employee?')) return;
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            submitBtn.disabled = true;
+
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include',
+                    redirect: 'manual'
+                });
+
+                if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) {
+                    const location = response.headers.get('Location');
+                    if (location && window.loadPage) {
+                        window.loadPage(location);
+                    } else {
+                        window.location.href = location || '/employees';
+                    }
+                    return;
+                }
+
+                if (response.ok) {
+                    const html = await response.text();
+                    const temp = document.createElement('div');
+                    temp.innerHTML = html;
+                    const newContent = temp.querySelector('#dynamic-content');
+                    if (newContent) {
+                        document.getElementById('dynamic-content').innerHTML = newContent.innerHTML;
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    alert('An error occurred. Please try again.');
+                    submitBtn.innerHTML = originalHTML;
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                alert('Network error. Please try again.');
+                submitBtn.innerHTML = originalHTML;
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

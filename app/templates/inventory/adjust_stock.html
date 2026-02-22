@@ -1,166 +1,209 @@
-{% extends "base.html" %}
-
-{% block title %}Adjust Stock{% endblock %}
-
-{% block content %}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-adjust"></i> Adjust Stock</h1>
-        <a href="{{ url_for('main.inventory_dashboard') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Back to Dashboard
-        </a>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Stock Adjustment</h5>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adjust Stock - TradeFlow Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .back-link {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
+                <i class="fas fa-chart-line me-2"></i> TradeFlow Pro
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Adjust Stock</span>
+                <a class="btn btn-outline-light" href="{{ url_for('main.logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
         </div>
-        <div class="card-body">
-            <form method="POST" action="{{ url_for('main.adjust_stock') }}">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="product_id" class="form-label">Select Product *</label>
-                            <select class="form-control" id="product_id" name="product_id" required>
-                                <option value="">-- Select Product --</option>
-                                {% for product in products %}
-                                <option value="{{ product.id }}" 
-                                        data-stock="{{ product.current_stock }}">
-                                    {{ product.product_name }} 
-                                    [{{ product.product_code }}] 
-                                    - Current: {{ "%.2f"|format(product.current_stock) }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                        </div>
+    </nav>
 
-                        <div class="mb-3">
-                            <label for="adjustment_type" class="form-label">Adjustment Type *</label>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="adjustment_type" 
-                                       id="add_stock" value="add" checked>
-                                <label class="form-check-label text-success" for="add_stock">
-                                    <i class="fas fa-plus-circle"></i> Add Stock
-                                </label>
+    <div id="dynamic-content">
+        <span id="page-title-text" style="display: none;">Adjust Stock</span>
+        <div class="container-fluid mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-adjust"></i> Adjust Stock</h1>
+                <a href="{{ url_for('main.inventory_dashboard') }}" class="btn btn-secondary" data-dynamic>
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+
+            <div class="form-card">
+                <h5 class="mb-3">Stock Adjustment</h5>
+                <form method="POST" action="{{ url_for('main.adjust_stock') }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="product_id" class="form-label">Select Product *</label>
+                                <select class="form-control" id="product_id" name="product_id" required>
+                                    <option value="">-- Select Product --</option>
+                                    {% for product in products %}
+                                    <option value="{{ product.id }}" 
+                                            data-stock="{{ product.current_stock }}">
+                                        {{ product.product_name }} 
+                                        [{{ product.product_code }}] 
+                                        - Current: {{ "%.2f"|format(product.current_stock) }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
                             </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="adjustment_type" 
-                                       id="remove_stock" value="remove">
-                                <label class="form-check-label text-danger" for="remove_stock">
-                                    <i class="fas fa-minus-circle"></i> Remove Stock
-                                </label>
+
+                            <div class="mb-3">
+                                <label class="form-label">Adjustment Type *</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="adjustment_type" 
+                                           id="add_stock" value="add" checked>
+                                    <label class="form-check-label text-success" for="add_stock">
+                                        <i class="fas fa-plus-circle"></i> Add Stock
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="adjustment_type" 
+                                           id="remove_stock" value="remove">
+                                    <label class="form-check-label text-danger" for="remove_stock">
+                                        <i class="fas fa-minus-circle"></i> Remove Stock
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="quantity" class="form-label">Quantity *</label>
+                                <input type="number" step="0.001" class="form-control" id="quantity" 
+                                       name="quantity" required min="0.001" placeholder="Enter quantity">
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label for="quantity" class="form-label">Quantity *</label>
-                            <input type="number" step="0.001" class="form-control" id="quantity" 
-                                   name="quantity" required min="0.001" placeholder="Enter quantity">
-                        </div>
-                    </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="reason" class="form-label">Reason *</label>
+                                <select class="form-control" id="reason" name="reason" required>
+                                    <option value="">-- Select Reason --</option>
+                                    <option value="Damaged">Damaged Goods</option>
+                                    <option value="Return">Customer Return</option>
+                                    <option value="Stocktake">Stocktake Adjustment</option>
+                                    <option value="Theft">Theft/Loss</option>
+                                    <option value="Expired">Expired Goods</option>
+                                    <option value="Found">Found Items</option>
+                                    <option value="Transfer">Warehouse Transfer</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
 
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="reason" class="form-label">Reason *</label>
-                            <select class="form-control" id="reason" name="reason" required>
-                                <option value="">-- Select Reason --</option>
-                                <option value="Damaged">Damaged Goods</option>
-                                <option value="Return">Customer Return</option>
-                                <option value="Stocktake">Stocktake Adjustment</option>
-                                <option value="Theft">Theft/Loss</option>
-                                <option value="Expired">Expired Goods</option>
-                                <option value="Found">Found Items</option>
-                                <option value="Transfer">Warehouse Transfer</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </div>
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes / Details</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="4" 
+                                          placeholder="Add any additional details about this adjustment..."></textarea>
+                            </div>
 
-                        <div class="mb-3">
-                            <label for="notes" class="form-label">Notes / Details</label>
-                            <textarea class="form-control" id="notes" name="notes" rows="4" 
-                                      placeholder="Add any additional details about this adjustment..."></textarea>
-                        </div>
-
-                        <!-- Stock Preview -->
-                        <div class="card bg-light">
-                            <div class="card-body">
-                                <h6><i class="fas fa-info-circle"></i> Stock Preview</h6>
-                                <div class="row">
-                                    <div class="col-6">
-                                        <small>Current Stock:</small>
-                                        <h5 id="current_stock_display">--</h5>
-                                    </div>
-                                    <div class="col-6">
-                                        <small>After Adjustment:</small>
-                                        <h5 id="new_stock_display">--</h5>
+                            <!-- Stock Preview -->
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-info-circle"></i> Stock Preview</h6>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <small>Current Stock:</small>
+                                            <h5 id="current_stock_display">--</h5>
+                                        </div>
+                                        <div class="col-6">
+                                            <small>After Adjustment:</small>
+                                            <h5 id="new_stock_display">--</h5>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="row mt-3">
-                    <div class="col-md-12">
-                        <div class="alert alert-warning">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            <strong>Important:</strong> Stock adjustments will be recorded in transaction history and cannot be undone.
-                        </div>
-
-                        <div class="d-flex justify-content-end">
-                            <a href="{{ url_for('main.inventory_dashboard') }}" class="btn btn-secondary me-2">
-                                <i class="fas fa-times"></i> Cancel
-                            </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-check"></i> Confirm Adjustment
-                            </button>
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <strong>Important:</strong> Stock adjustments will be recorded in transaction history and cannot be undone.
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <a href="{{ url_for('main.inventory_dashboard') }}" class="btn btn-secondary me-2" data-dynamic>
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-check"></i> Confirm Adjustment
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
-</div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const productSelect = document.getElementById('product_id');
-    const quantityInput = document.getElementById('quantity');
-    const addRadio = document.getElementById('add_stock');
-    const removeRadio = document.getElementById('remove_stock');
-    const currentStockDisplay = document.getElementById('current_stock_display');
-    const newStockDisplay = document.getElementById('new_stock_display');
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const productSelect = document.getElementById('product_id');
+            const quantityInput = document.getElementById('quantity');
+            const addRadio = document.getElementById('add_stock');
+            const removeRadio = document.getElementById('remove_stock');
+            const currentStockDisplay = document.getElementById('current_stock_display');
+            const newStockDisplay = document.getElementById('new_stock_display');
 
-    function updateStockPreview() {
-        const selectedOption = productSelect.options[productSelect.selectedIndex];
-        const currentStock = parseFloat(selectedOption.getAttribute('data-stock')) || 0;
-        const quantity = parseFloat(quantityInput.value) || 0;
-        
-        if (selectedOption.value && quantity > 0) {
-            currentStockDisplay.textContent = currentStock.toFixed(2);
-            
-            let newStock;
-            if (addRadio.checked) {
-                newStock = currentStock + quantity;
-                newStockDisplay.innerHTML = `<span class="text-success">${newStock.toFixed(2)}</span>`;
-            } else {
-                newStock = currentStock - quantity;
-                if (newStock < 0) {
-                    newStockDisplay.innerHTML = `<span class="text-danger">${newStock.toFixed(2)} (Negative!)</span>`;
+            function updateStockPreview() {
+                const selectedOption = productSelect.options[productSelect.selectedIndex];
+                const currentStock = parseFloat(selectedOption.getAttribute('data-stock')) || 0;
+                const quantity = parseFloat(quantityInput.value) || 0;
+
+                if (selectedOption.value && quantity > 0) {
+                    currentStockDisplay.textContent = currentStock.toFixed(2);
+
+                    let newStock;
+                    if (addRadio.checked) {
+                        newStock = currentStock + quantity;
+                        newStockDisplay.innerHTML = `<span class="text-success">${newStock.toFixed(2)}</span>`;
+                    } else {
+                        newStock = currentStock - quantity;
+                        if (newStock < 0) {
+                            newStockDisplay.innerHTML = `<span class="text-danger">${newStock.toFixed(2)} (Negative!)</span>`;
+                        } else {
+                            newStockDisplay.innerHTML = `<span class="text-warning">${newStock.toFixed(2)}</span>`;
+                        }
+                    }
                 } else {
-                    newStockDisplay.innerHTML = `<span class="text-warning">${newStock.toFixed(2)}</span>`;
+                    currentStockDisplay.textContent = '--';
+                    newStockDisplay.textContent = '--';
                 }
             }
-        } else {
-            currentStockDisplay.textContent = '--';
-            newStockDisplay.textContent = '--';
-        }
-    }
 
-    productSelect.addEventListener('change', updateStockPreview);
-    quantityInput.addEventListener('input', updateStockPreview);
-    addRadio.addEventListener('change', updateStockPreview);
-    removeRadio.addEventListener('change', updateStockPreview);
-});
-</script>
-{% endblock %}
+            productSelect.addEventListener('change', updateStockPreview);
+            quantityInput.addEventListener('input', updateStockPreview);
+            addRadio.addEventListener('change', updateStockPreview);
+            removeRadio.addEventListener('change', updateStockPreview);
+        });
+    </script>
+</body>
+</html>

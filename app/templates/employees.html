@@ -30,7 +30,7 @@
             text-decoration: underline;
         }
         .action-buttons {
-            min-width: 160px; /* increased to accommodate new button */
+            min-width: 160px;
         }
         .table th {
             background-color: #f1f5f9;
@@ -46,134 +46,137 @@
     </style>
 </head>
 <body>
-    <!-- Navigation -->
+    <!-- Global Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container-fluid">
             <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
-                <i class="fas fa-chart-line me-2"></i>
-                TradeFlow Pro
+                <i class="fas fa-chart-line me-2"></i> TradeFlow Pro
             </a>
             <div class="navbar-nav ms-auto">
-                <span class="navbar-text me-3">
-                    Employee Management
-                </span>
+                <span class="navbar-text me-3">Employee Management</span>
                 <a class="btn btn-outline-light" href="{{ url_for('main.logout') }}">
                     <i class="fas fa-sign-out-alt me-1"></i>Logout
                 </a>
             </div>
         </div>
     </nav>
-    
-    <!-- Main Content -->
-    <div class="container mt-4">
-        <!-- Back to Dashboard -->
-        <a href="{{ url_for('main.dashboard') }}" class="back-link mb-3 d-inline-block">
-            <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
-        </a>
-        
-        <!-- Flash Messages -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-        
-        <!-- Page Header -->
-        <div class="content-card">
-            <h4><i class="fas fa-users me-2"></i>Employee Management</h4>
-            <p class="text-muted">Manage all employees</p>
-            
-            <!-- Add Employee Button -->
-            <a href="{{ url_for('main.add_employee') }}" class="btn btn-primary mb-3">
-                <i class="fas fa-plus me-1"></i> Add New Employee
+
+    <!-- Dynamic content container -->
+    <div id="dynamic-content">
+        <span id="page-title-text" style="display: none;">Employee Management</span>
+        <div class="container mt-4">
+            <!-- Back to Dashboard (dynamic) -->
+            <a href="{{ url_for('main.dashboard') }}" class="back-link mb-3 d-inline-block" data-dynamic>
+                <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
             </a>
-            
-            <!-- Employees Table -->
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Employee ID</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                            <th>Department</th>
-                            <th>Designation</th>
-                            <th>Roles</th>
-                            <th>Status</th>
-                            <th class="action-buttons">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% if employees %}
-                            {% for employee in employees %}
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Main Content Card -->
+            <div class="content-card">
+                <h4><i class="fas fa-users me-2"></i>Employee Management</h4>
+                <p class="text-muted">Manage all employees</p>
+
+                <!-- Add Employee (dynamic) -->
+                <a href="{{ url_for('main.add_employee') }}" class="btn btn-primary mb-3" data-dynamic>
+                    <i class="fas fa-plus me-1"></i> Add New Employee
+                </a>
+
+                <!-- Employees Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
                             <tr>
-                                <td>{{ employee.employee_id }}</td>
-                                <td>{{ employee.name }}</td>
-                                <td>{{ employee.email }}</td>
-                                <td>{{ employee.phone or '-' }}</td>
-                                <td>{{ employee.department_name or employee.department or '-' }}</td>
-                                <td>{{ employee.designation or '-' }}</td>
-                                <td>
-                                    {% if employee.roles %}
-                                        {% for role in employee.roles.split(', ') %}
-                                            <span class="badge bg-secondary roles-badge">{{ role }}</span>
-                                        {% endfor %}
-                                    {% else %}
-                                        <span class="text-muted">-</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <span class="badge bg-{{ 'success' if employee.status == 'Active' else 'secondary' }}">
-                                        {{ employee.status }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="btn-group btn-group-sm" role="group">
-                                        <!-- View -->
-                                        <a href="{{ url_for('main.view_employee', id=employee.id) }}" class="btn btn-info" title="View">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                        <!-- Edit -->
-                                        <a href="{{ url_for('main.edit_employee', id=employee.id) }}" class="btn btn-warning" title="Edit">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <!-- Roles (only for Owner/Admin) -->
-                                        {% if can_manage_roles %}
-                                        <a href="{{ url_for('main.manage_employee_roles', id=employee.id) }}" class="btn btn-success" title="Manage Roles">
-                                            <i class="fas fa-user-tag"></i>
-                                        </a>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Roles</th>
+                                <th>Status</th>
+                                <th class="action-buttons">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if employees %}
+                                {% for employee in employees %}
+                                <tr>
+                                    <td>{{ employee.employee_id }}</td>
+                                    <td>{{ employee.name }}</td>
+                                    <td>{{ employee.email }}</td>
+                                    <td>{{ employee.phone or '-' }}</td>
+                                    <td>{{ employee.department_name or employee.department or '-' }}</td>
+                                    <td>{{ employee.designation or '-' }}</td>
+                                    <td>
+                                        {% if employee.roles %}
+                                            {% for role in employee.roles.split(', ') %}
+                                                <span class="badge bg-secondary roles-badge">{{ role }}</span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
                                         {% endif %}
-                                        <!-- Delete -->
-                                        <form action="{{ url_for('main.delete_employee', id=employee.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to deactivate this employee?');">
-                                            <button type="submit" class="btn btn-danger" title="Delete">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td colspan="9" class="text-center text-muted py-4">
-                                    <i class="fas fa-users fa-2x mb-3"></i>
-                                    <p>No employees registered yet</p>
-                                    <a href="{{ url_for('main.add_employee') }}" class="btn btn-primary mt-2">Add First Employee</a>
-                                </td>
-                            </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if employee.status == 'Active' else 'secondary' }}">
+                                            {{ employee.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <!-- View (dynamic) -->
+                                            <a href="{{ url_for('main.view_employee', id=employee.id) }}" class="btn btn-info" title="View" data-dynamic>
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <!-- Edit (dynamic) -->
+                                            <a href="{{ url_for('main.edit_employee', id=employee.id) }}" class="btn btn-warning" title="Edit" data-dynamic>
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <!-- Roles (only for Owner/Admin) - dynamic -->
+                                            {% if can_manage_roles %}
+                                            <a href="{{ url_for('main.manage_employee_roles', id=employee.id) }}" class="btn btn-success" title="Manage Roles" data-dynamic>
+                                                <i class="fas fa-user-tag"></i>
+                                            </a>
+                                            {% endif %}
+                                            <!-- Delete (AJAX) -->
+                                            <form action="{{ url_for('main.delete_employee', id=employee.id) }}" method="POST" class="delete-form" style="display: inline;">
+                                                {% if csrf_token is defined %}
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                {% endif %}
+                                                <button type="submit" class="btn btn-danger" title="Delete" onclick="return confirm('Are you sure you want to deactivate this employee?');">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted py-4">
+                                        <i class="fas fa-users fa-2x mb-3"></i>
+                                        <p>No employees registered yet</p>
+                                        <a href="{{ url_for('main.add_employee') }}" class="btn btn-primary mt-2" data-dynamic>Add First Employee</a>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Auto-dismiss alerts after 5 seconds
@@ -184,6 +187,68 @@
                 bsAlert.close();
             });
         }, 5000);
+
+        // Handle delete forms via AJAX
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.delete-form').forEach(form => {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+
+                    if (!confirm('Are you sure you want to deactivate this employee?')) {
+                        return;
+                    }
+
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    const originalHTML = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                    submitBtn.disabled = true;
+
+                    const formData = new FormData(form);
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            body: formData,
+                            credentials: 'include',
+                            redirect: 'manual'
+                        });
+
+                        // Handle redirect (3xx)
+                        if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) {
+                            const location = response.headers.get('Location');
+                            if (location && window.loadPage) {
+                                window.loadPage(location);
+                            } else {
+                                window.location.href = location || '/employees';
+                            }
+                            return;
+                        }
+
+                        if (response.ok) {
+                            // If server returns HTML with validation errors, replace content
+                            const html = await response.text();
+                            const temp = document.createElement('div');
+                            temp.innerHTML = html;
+                            const newContent = temp.querySelector('#dynamic-content');
+                            if (newContent) {
+                                document.getElementById('dynamic-content').innerHTML = newContent.innerHTML;
+                            } else {
+                                window.location.reload();
+                            }
+                        } else {
+                            alert('An error occurred. Please try again.');
+                            submitBtn.innerHTML = originalHTML;
+                            submitBtn.disabled = false;
+                        }
+                    } catch (error) {
+                        console.error('Delete error:', error);
+                        alert('Network error. Please try again.');
+                        submitBtn.innerHTML = originalHTML;
+                        submitBtn.disabled = false;
+                    }
+                });
+            });
+        });
     </script>
 </body>
 </html>

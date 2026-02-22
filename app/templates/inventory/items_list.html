@@ -1,157 +1,205 @@
-{% extends "base.html" %}
-
-{% block title %}Inventory Items{% endblock %}
-
-{% block content %}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-box"></i> Inventory Items</h1>
-        <div>
-            <a href="{{ url_for('main.inventory_dashboard') }}" class="btn btn-secondary me-2">
-                <i class="fas fa-arrow-left"></i> Dashboard
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Items - TradeFlow Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .back-link {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
+                <i class="fas fa-chart-line me-2"></i> TradeFlow Pro
             </a>
-            <a href="{{ url_for('main.add_inventory_item') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Add Item
-            </a>
-        </div>
-    </div>
-
-    <!-- Filters -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="GET" action="{{ url_for('main.inventory_items_list') }}" class="row g-3">
-                <div class="col-md-3">
-                    <label for="search" class="form-label">Search</label>
-                    <input type="text" class="form-control" id="search" name="search" 
-                           placeholder="Code, Name, Category...">
-                </div>
-                <div class="col-md-3">
-                    <label for="category" class="form-label">Category</label>
-                    <input type="text" class="form-control" id="category" name="category" 
-                           placeholder="Filter by category">
-                </div>
-                <div class="col-md-3">
-                    <label for="stock_status" class="form-label">Stock Status</label>
-                    <select class="form-control" id="stock_status" name="stock_status">
-                        <option value="">All</option>
-                        <option value="low">Low Stock</option>
-                        <option value="critical">Critical Stock</option>
-                        <option value="normal">Normal Stock</option>
-                    </select>
-                </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="fas fa-filter"></i> Filter
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Items Table -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">All Inventory Items</h5>
-        </div>
-        <div class="card-body">
-            {% if items %}
-            <div class="table-responsive">
-                <table class="table table-hover" id="inventoryTable">
-                    <thead>
-                        <tr>
-                            <th>Code</th>
-                            <th>Product Name</th>
-                            <th>Category</th>
-                            <th>Current Stock</th>
-                            <th>Reorder Level</th>
-                            <th>Purchase Price</th>
-                            <th>Sale Price</th>
-                            <th>Stock Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in items %}
-                        <tr>
-                            <td>
-                                <strong>{{ item.product_code }}</strong>
-                                {% if item.hsn_code %}
-                                <br><small class="text-muted">HSN: {{ item.hsn_code }}</small>
-                                {% endif %}
-                            </td>
-                            <td>{{ item.product_name }}</td>
-                            <td>{{ item.category or '-' }}</td>
-                            <td>
-                                {{ "%.2f"|format(item.current_stock or 0) }} {{ item.unit }}
-                                {% if item.location %}
-                                <br><small class="text-muted">{{ item.location }}</small>
-                                {% endif %}
-                            </td>
-                            <td>{{ "%.2f"|format(item.reorder_level or 0) }} {{ item.unit }}</td>
-                            <td>₹{{ "%.2f"|format(item.purchase_price or 0) }}</td>
-                            <td>₹{{ "%.2f"|format(item.sale_price or 0) }}</td>
-                            <td>
-                                {% if item.stock_status == 'Critical' %}
-                                <span class="badge bg-danger">Critical</span>
-                                {% elif item.stock_status == 'Low' %}
-                                <span class="badge bg-warning">Low</span>
-                                {% else %}
-                                <span class="badge bg-success">Normal</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    <a href="{{ url_for('main.view_inventory_item', id=item.id) }}" 
-                                       class="btn btn-sm btn-info" title="View">
-                                        <i class="fas fa-eye"></i>
-                                    </a>
-                                    <a href="{{ url_for('main.adjust_stock') }}" 
-                                       class="btn btn-sm btn-warning" title="Adjust Stock">
-                                        <i class="fas fa-adjust"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="text-center py-5">
-                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
-                <h4>No Inventory Items Found</h4>
-                <p class="text-muted">Add your first inventory item to get started.</p>
-                <a href="{{ url_for('main.add_inventory_item') }}" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Add First Item
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Inventory Items</span>
+                <a class="btn btn-outline-light" href="{{ url_for('main.logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
                 </a>
             </div>
-            {% endif %}
         </div>
-        <div class="card-footer">
-            <div class="row">
-                <div class="col-md-6">
-                    <small class="text-muted">
-                        Showing {{ items|length }} items
-                    </small>
-                </div>
-                <div class="col-md-6 text-end">
-                    <a href="{{ url_for('main.low_stock_report') }}" class="btn btn-sm btn-outline-danger">
-                        <i class="fas fa-exclamation-triangle"></i> View Low Stock
+    </nav>
+
+    <div id="dynamic-content">
+        <span id="page-title-text" style="display: none;">Inventory Items</span>
+        <div class="container-fluid mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-box"></i> Inventory Items</h1>
+                <div>
+                    <a href="{{ url_for('main.inventory_dashboard') }}" class="btn btn-secondary me-2" data-dynamic>
+                        <i class="fas fa-arrow-left"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('main.add_inventory_item') }}" class="btn btn-primary" data-dynamic>
+                        <i class="fas fa-plus"></i> Add Item
                     </a>
                 </div>
             </div>
+
+            <!-- Filters -->
+            <div class="content-card mb-4">
+                <form method="GET" action="{{ url_for('main.inventory_items_list') }}" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="search" class="form-label">Search</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               placeholder="Code, Name, Category..." value="{{ request.args.get('search', '') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="category" class="form-label">Category</label>
+                        <input type="text" class="form-control" id="category" name="category" 
+                               placeholder="Filter by category" value="{{ request.args.get('category', '') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="stock_status" class="form-label">Stock Status</label>
+                        <select class="form-control" id="stock_status" name="stock_status">
+                            <option value="">All</option>
+                            <option value="low" {% if request.args.get('stock_status') == 'low' %}selected{% endif %}>Low Stock</option>
+                            <option value="critical" {% if request.args.get('stock_status') == 'critical' %}selected{% endif %}>Critical Stock</option>
+                            <option value="normal" {% if request.args.get('stock_status') == 'normal' %}selected{% endif %}>Normal Stock</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Items Table -->
+            <div class="content-card">
+                <h5 class="mb-3">All Inventory Items</h5>
+                {% if items %}
+                <div class="table-responsive">
+                    <table class="table table-hover" id="inventoryTable">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Current Stock</th>
+                                <th>Reorder Level</th>
+                                <th>Purchase Price</th>
+                                <th>Sale Price</th>
+                                <th>Stock Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.product_code }}</strong>
+                                    {% if item.hsn_code %}
+                                    <br><small class="text-muted">HSN: {{ item.hsn_code }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.product_name }}</td>
+                                <td>{{ item.category or '-' }}</td>
+                                <td>
+                                    {{ "%.2f"|format(item.current_stock or 0) }} {{ item.unit }}
+                                    {% if item.location %}
+                                    <br><small class="text-muted">{{ item.location }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ "%.2f"|format(item.reorder_level or 0) }} {{ item.unit }}</td>
+                                <td>₹{{ "%.2f"|format(item.purchase_price or 0) }}</td>
+                                <td>₹{{ "%.2f"|format(item.sale_price or 0) }}</td>
+                                <td>
+                                    {% if item.stock_status == 'Critical' %}
+                                    <span class="badge bg-danger">Critical</span>
+                                    {% elif item.stock_status == 'Low' %}
+                                    <span class="badge bg-warning">Low</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Normal</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('main.view_inventory_item', id=item.id) }}" 
+                                           class="btn btn-sm btn-info" title="View" data-dynamic>
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('main.adjust_stock') }}" 
+                                           class="btn btn-sm btn-warning" title="Adjust Stock" data-dynamic>
+                                            <i class="fas fa-adjust"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                    <h4>No Inventory Items Found</h4>
+                    <p class="text-muted">Add your first inventory item to get started.</p>
+                    <a href="{{ url_for('main.add_inventory_item') }}" class="btn btn-primary" data-dynamic>
+                        <i class="fas fa-plus"></i> Add First Item
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% if items %}
+            <div class="content-card">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            Showing {{ items|length }} items
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{{ url_for('main.low_stock_report') }}" class="btn btn-sm btn-outline-danger" data-dynamic>
+                            <i class="fas fa-exclamation-triangle"></i> View Low Stock
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
-</div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize DataTable
-    $('#inventoryTable').DataTable({
-        pageLength: 25,
-        order: [[1, 'asc']],
-        responsive: true
-    });
-});
-</script>
-{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            $('#inventoryTable').DataTable({
+                pageLength: 25,
+                order: [[1, 'asc']],
+                responsive: true
+            });
+        });
+    </script>
+</body>
+</html>

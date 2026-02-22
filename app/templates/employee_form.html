@@ -40,152 +40,203 @@
     </style>
 </head>
 <body>
-    <!-- Navigation -->
+    <!-- Global Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container-fluid">
             <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
-                <i class="fas fa-chart-line me-2"></i>
-                TradeFlow Pro
+                <i class="fas fa-chart-line me-2"></i> TradeFlow Pro
             </a>
             <div class="navbar-nav ms-auto">
-                <span class="navbar-text me-3">
-                    Add Employee
-                </span>
+                <span class="navbar-text me-3">Add Employee</span>
                 <a class="btn btn-outline-light" href="{{ url_for('main.logout') }}">
                     <i class="fas fa-sign-out-alt me-1"></i>Logout
                 </a>
             </div>
         </div>
     </nav>
-    
-    <!-- Main Content -->
-    <div class="container mt-4">
-        <!-- Back to Employees -->
-        <a href="{{ url_for('main.employees') }}" class="back-link mb-3 d-inline-block">
-            <i class="fas fa-arrow-left me-1"></i> Back to Employees
-        </a>
-        
-        <!-- Flash Messages -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+
+    <!-- Dynamic content container -->
+    <div id="dynamic-content">
+        <span id="page-title-text" style="display: none;">Add Employee</span>
+        <div class="container mt-4">
+            <!-- Back to Employees (dynamic) -->
+            <a href="{{ url_for('main.employees') }}" class="back-link mb-3 d-inline-block" data-dynamic>
+                <i class="fas fa-arrow-left me-1"></i> Back to Employees
+            </a>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Add Employee Form -->
+            <div class="content-card">
+                <h4><i class="fas fa-user-plus me-2"></i>Add New Employee</h4>
+                <p class="text-muted">Fill in the details to add a new employee</p>
+
+                <form method="POST" action="{{ url_for('main.add_employee') }}" id="addForm">
+                    {% if csrf_token is defined %}
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% endif %}
+
+                    <!-- Basic Information -->
+                    <h5 class="mb-3">Basic Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="employee_id" class="form-label required">Employee ID</label>
+                            <input type="text" class="form-control" id="employee_id" name="employee_id" 
+                                   required placeholder="EMP001">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label required">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   required placeholder="John Doe">
+                        </div>
                     </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-        
-        <!-- Add Employee Form -->
-        <div class="content-card">
-            <h4><i class="fas fa-user-plus me-2"></i>Add New Employee</h4>
-            <p class="text-muted">Fill in the details to add a new employee</p>
-            
-            <form method="POST" action="{{ url_for('main.add_employee') }}">
-                <!-- Basic Information -->
-                <h5 class="mb-3">Basic Information</h5>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="employee_id" class="form-label required">Employee ID</label>
-                        <input type="text" class="form-control" id="employee_id" name="employee_id" 
-                               required placeholder="EMP001">
+
+                    <!-- Contact Information -->
+                    <h5 class="mb-3 mt-4">Contact Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label required">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   required placeholder="john.doe@example.com">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   placeholder="+91 9876543210">
+                        </div>
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="name" class="form-label required">Full Name</label>
-                        <input type="text" class="form-control" id="name" name="name" 
-                               required placeholder="John Doe">
+
+                    <!-- Employment Information -->
+                    <h5 class="mb-3 mt-4">Employment Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="department" class="form-label required">Department</label>
+                            <select class="form-control" id="department" name="department" required>
+                                <option value="">Select Department</option>
+                                {% for dept in departments %}
+                                    <option value="{{ dept.id }}">{{ dept.department_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="designation" class="form-label required">Designation</label>
+                            <input type="text" class="form-control" id="designation" name="designation" 
+                                   required placeholder="Software Engineer">
+                        </div>
                     </div>
-                </div>
-                
-                <!-- Contact Information -->
-                <h5 class="mb-3 mt-4">Contact Information</h5>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="email" class="form-label required">Email Address</label>
-                        <input type="email" class="form-control" id="email" name="email" 
-                               required placeholder="john.doe@example.com">
+
+                    <!-- Account Information -->
+                    <h5 class="mb-3 mt-4">Account Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label required">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   required minlength="8">
+                            <div class="form-text">Password must be at least 8 characters long</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label required">Confirm Password</label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                                   required minlength="8">
+                        </div>
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="phone" class="form-label">Phone Number</label>
-                        <input type="tel" class="form-control" id="phone" name="phone" 
-                               placeholder="+91 9876543210">
+
+                    <!-- Form Actions -->
+                    <div class="mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-1"></i> Add Employee
+                        </button>
+                        <!-- Cancel (dynamic) -->
+                        <a href="{{ url_for('main.employees') }}" class="btn btn-secondary" data-dynamic>
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
                     </div>
-                </div>
-                
-                <!-- Employment Information -->
-                <h5 class="mb-3 mt-4">Employment Information</h5>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="department" class="form-label required">Department</label>
-                        <!-- Dynamic Department -->
-                        <select class="form-control" id="department" name="department" required>
-                         <option value="">Select Department</option>
-                           {% for dept in departments %}
-                         <option value="{{ dept.id }}">{{ dept.department_name }}</option>
-                           {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="designation" class="form-label required">Designation</label>
-                        <input type="text" class="form-control" id="designation" name="designation" 
-                               required placeholder="Software Engineer">
-                    </div>
-                </div>
-                
-                <!-- Account Information -->
-                <h5 class="mb-3 mt-4">Account Information</h5>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="password" class="form-label required">Password</label>
-                        <input type="password" class="form-control" id="password" name="password" 
-                               required minlength="8">
-                        <div class="form-text">Password must be at least 8 characters long</div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="confirm_password" class="form-label required">Confirm Password</label>
-                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
-                               required minlength="8">
-                    </div>
-                </div>
-                
-                <!-- Form Actions -->
-                <div class="mt-4 pt-3 border-top">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-user-plus me-1"></i> Add Employee
-                    </button>
-                    <a href="{{ url_for('main.employees') }}" class="btn btn-secondary">
-                        <i class="fas fa-times me-1"></i> Cancel
-                    </a>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Password confirmation validation
-        document.addEventListener('DOMContentLoaded', function() {
-            const form = document.querySelector('form');
-            const password = document.getElementById('password');
-            const confirmPassword = document.getElementById('confirm_password');
-            
-            form.addEventListener('submit', function(e) {
-                if (password.value !== confirmPassword.value) {
-                    e.preventDefault();
-                    alert('Passwords do not match!');
-                    confirmPassword.focus();
-                }
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
             });
-            
-            // Auto-dismiss alerts after 5 seconds
-            setTimeout(function() {
-                var alerts = document.querySelectorAll('.alert');
-                alerts.forEach(function(alert) {
-                    var bsAlert = new bootstrap.Alert(alert);
-                    bsAlert.close();
+        }, 5000);
+
+        // AJAX form submission
+        document.getElementById('addForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Client-side password match validation
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm_password').value;
+            if (password !== confirm) {
+                alert('Passwords do not match!');
+                return;
+            }
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+            submitBtn.disabled = true;
+
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include',
+                    redirect: 'manual'
                 });
-            }, 5000);
+
+                // Handle redirect (success)
+                if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) {
+                    const location = response.headers.get('Location');
+                    if (location && window.loadPage) {
+                        window.loadPage(location);
+                    } else {
+                        window.location.href = location || '/employees';
+                    }
+                    return;
+                }
+
+                if (response.ok) {
+                    // Validation errors – replace content
+                    const html = await response.text();
+                    const temp = document.createElement('div');
+                    temp.innerHTML = html;
+                    const newContent = temp.querySelector('#dynamic-content');
+                    if (newContent) {
+                        document.getElementById('dynamic-content').innerHTML = newContent.innerHTML;
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    alert('An error occurred. Please try again.');
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Add error:', error);
+                alert('Network error. Please try again.');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
         });
     </script>
 </body>

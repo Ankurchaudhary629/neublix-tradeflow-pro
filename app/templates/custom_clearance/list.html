@@ -1,191 +1,252 @@
-{% extends "base.html" %}
-
-{% block title %}Custom Clearances List{% endblock %}
-
-{% block content %}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-list"></i> Custom Clearances</h1>
-        <div>
-            <a href="{{ url_for('main.custom_clearance_dashboard') }}" class="btn btn-secondary me-2">
-                <i class="fas fa-tachometer-alt"></i> Dashboard
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Clearances List - TradeFlow Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .back-link {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
+                <i class="fas fa-chart-line me-2"></i> TradeFlow Pro
             </a>
-            <a href="{{ url_for('main.add_custom_clearance') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> New Clearance
-            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Custom Clearances</span>
+                <a class="btn btn-outline-light" href="{{ url_for('main.logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
         </div>
-    </div>
+    </nav>
 
-    <!-- Filters -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="GET" action="{{ url_for('main.custom_clearance_list') }}" class="row g-3">
-                <div class="col-md-3">
-                    <label for="status" class="form-label">Status</label>
-                    <select class="form-control" id="status" name="status">
-                        <option value="">All Status</option>
-                        <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
-                        <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In Progress</option>
-                        <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
-                        <option value="Delayed" {% if status_filter == 'Delayed' %}selected{% endif %}>Delayed</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label for="type" class="form-label">Type</label>
-                    <select class="form-control" id="type" name="type">
-                        <option value="">All Types</option>
-                        <option value="Import" {% if clearance_type == 'Import' %}selected{% endif %}>Import</option>
-                        <option value="Export" {% if clearance_type == 'Export' %}selected{% endif %}>Export</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label for="date_from" class="form-label">Date From</label>
-                    <input type="date" class="form-control" id="date_from" name="date_from" 
-                           value="{{ date_from }}">
-                </div>
-                <div class="col-md-3">
-                    <label for="date_to" class="form-label">Date To</label>
-                    <input type="date" class="form-control" id="date_to" name="date_to" 
-                           value="{{ date_to }}">
-                </div>
-                <div class="col-md-12 text-end">
-                    <button type="submit" class="btn btn-primary me-2">
-                        <i class="fas fa-filter"></i> Apply Filters
-                    </button>
-                    <a href="{{ url_for('main.custom_clearance_list') }}" class="btn btn-secondary">
-                        <i class="fas fa-redo"></i> Clear
+    <div id="dynamic-content">
+        <span id="page-title-text" style="display: none;">Custom Clearances List</span>
+        <div class="container-fluid mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-list"></i> Custom Clearances</h1>
+                <div>
+                    <a href="{{ url_for('main.custom_clearance_dashboard') }}" class="btn btn-secondary me-2" data-dynamic>
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('main.add_custom_clearance') }}" class="btn btn-primary" data-dynamic>
+                        <i class="fas fa-plus"></i> New Clearance
                     </a>
                 </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Clearances Table -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">All Custom Clearances</h5>
-        </div>
-        <div class="card-body">
-            {% if clearances %}
-            <div class="table-responsive">
-                <table class="table table-hover" id="clearancesTable">
-                    <thead>
-                        <tr>
-                            <th>Clearance No.</th>
-                            <th>Type</th>
-                            <th>Documents</th>
-                            <th>Ports</th>
-                            <th>Duty Amount</th>
-                            <th>Status</th>
-                            <th>Created Date</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for clearance in clearances %}
-                        <tr>
-                            <td>
-                                <strong>{{ clearance.clearance_number }}</strong>
-                                {% if clearance.sales_invoice %}
-                                <br><small class="text-muted">Invoice: {{ clearance.sales_invoice }}</small>
-                                {% elif clearance.purchase_order %}
-                                <br><small class="text-muted">PO: {{ clearance.purchase_order }}</small>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <span class="badge bg-{{ 'primary' if clearance.clearance_type == 'Import' else 'success' }}">
-                                    {{ clearance.clearance_type }}
-                                </span>
-                            </td>
-                            <td>
-                                {% if clearance.bill_of_entry %}
-                                <small>BOE: {{ clearance.bill_of_entry|truncate(10) }}</small><br>
-                                {% endif %}
-                                {% if clearance.bill_of_lading %}
-                                <small>BOL: {{ clearance.bill_of_lading|truncate(10) }}</small>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <small>Load: {{ clearance.port_of_loading|truncate(15) if clearance.port_of_loading else '-' }}</small>
-                                <br>
-                                <small>Discharge: {{ clearance.port_of_discharge|truncate(15) if clearance.port_of_discharge else '-' }}</small>
-                            </td>
-                            <td>₹{{ "%.2f"|format(clearance.total_duty_amount or 0) }}</td>
-                            <td>
-                                {% if clearance.status == 'Completed' %}
-                                <span class="badge bg-success">{{ clearance.status }}</span>
-                                {% elif clearance.status == 'In Progress' %}
-                                <span class="badge bg-info">{{ clearance.status }}</span>
-                                {% elif clearance.status == 'Delayed' %}
-                                <span class="badge bg-danger">{{ clearance.status }}</span>
-                                {% else %}
-                                <span class="badge bg-warning">{{ clearance.status }}</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ clearance.created_at.strftime('%Y-%m-%d') if clearance.created_at else '' }}</td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    <a href="{{ url_for('main.view_custom_clearance', id=clearance.id) }}" 
-                                       class="btn btn-sm btn-info" title="View">
-                                        <i class="fas fa-eye"></i>
-                                    </a>
-                                    {% if clearance.clearance_type == 'Import' %}
-                                    <a href="{{ url_for('main.add_new_shipment', clearance_id=clearance.id) }}" 
-                                       class="btn btn-sm btn-success" title="Create Shipment">
-                                        <i class="fas fa-shipping-fast"></i>
-                                    </a>
-                                    {% endif %}
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
             </div>
-            {% else %}
-            <div class="text-center py-5">
-                <i class="fas fa-passport fa-3x text-muted mb-3"></i>
-                <h4>No Custom Clearances Found</h4>
-                <p class="text-muted">
-                    {% if status_filter or clearance_type or date_from or date_to %}
-                    No clearances match your filter criteria.
-                    {% else %}
-                    Start by adding your first custom clearance.
-                    {% endif %}
-                </p>
-                <a href="{{ url_for('main.add_custom_clearance') }}" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Add First Clearance
-                </a>
+
+            <!-- Filters -->
+            <div class="content-card mb-4">
+                <form method="GET" action="{{ url_for('main.custom_clearance_list') }}" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-control" id="status" name="status">
+                            <option value="">All Status</option>
+                            <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                            <option value="Delayed" {% if status_filter == 'Delayed' %}selected{% endif %}>Delayed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="type" class="form-label">Type</label>
+                        <select class="form-control" id="type" name="type">
+                            <option value="">All Types</option>
+                            <option value="Import" {% if clearance_type == 'Import' %}selected{% endif %}>Import</option>
+                            <option value="Export" {% if clearance_type == 'Export' %}selected{% endif %}>Export</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="date_from" class="form-label">Date From</label>
+                        <input type="date" class="form-control" id="date_from" name="date_from" 
+                               value="{{ date_from }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="date_to" class="form-label">Date To</label>
+                        <input type="date" class="form-control" id="date_to" name="date_to" 
+                               value="{{ date_to }}">
+                    </div>
+                    <div class="col-md-12 text-end">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('main.custom_clearance_list') }}" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Clear
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Clearances Table -->
+            <div class="content-card">
+                <h5 class="mb-3">All Custom Clearances</h5>
+                {% if clearances %}
+                <div class="table-responsive">
+                    <table class="table table-hover" id="clearancesTable">
+                        <thead>
+                            <tr>
+                                <th>Clearance No.</th>
+                                <th>Type</th>
+                                <th>Documents</th>
+                                <th>Ports</th>
+                                <th>Duty Amount</th>
+                                <th>Status</th>
+                                <th>Created Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for clearance in clearances %}
+                            <tr>
+                                <td>
+                                    <strong>{{ clearance.clearance_number }}</strong>
+                                    {% if clearance.sales_invoice %}
+                                    <br><small class="text-muted">Invoice: {{ clearance.sales_invoice }}</small>
+                                    {% elif clearance.purchase_order %}
+                                    <br><small class="text-muted">PO: {{ clearance.purchase_order }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'primary' if clearance.clearance_type == 'Import' else 'success' }}">
+                                        {{ clearance.clearance_type }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if clearance.bill_of_entry %}
+                                    <small>BOE: {{ clearance.bill_of_entry|truncate(10) }}</small><br>
+                                    {% endif %}
+                                    {% if clearance.bill_of_lading %}
+                                    <small>BOL: {{ clearance.bill_of_lading|truncate(10) }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>Load: {{ clearance.port_of_loading|truncate(15) if clearance.port_of_loading else '-' }}</small>
+                                    <br>
+                                    <small>Discharge: {{ clearance.port_of_discharge|truncate(15) if clearance.port_of_discharge else '-' }}</small>
+                                </td>
+                                <td>₹{{ "%.2f"|format(clearance.total_duty_amount or 0) }}</td>
+                                <td>
+                                    {% if clearance.status == 'Completed' %}
+                                    <span class="badge bg-success">{{ clearance.status }}</span>
+                                    {% elif clearance.status == 'In Progress' %}
+                                    <span class="badge bg-info">{{ clearance.status }}</span>
+                                    {% elif clearance.status == 'Delayed' %}
+                                    <span class="badge bg-danger">{{ clearance.status }}</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">{{ clearance.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ clearance.created_at.strftime('%Y-%m-%d') if clearance.created_at else '' }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('main.view_custom_clearance', id=clearance.id) }}" 
+                                           class="btn btn-sm btn-info" title="View" data-dynamic>
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if clearance.clearance_type == 'Import' %}
+                                        <a href="{{ url_for('main.add_new_shipment', clearance_id=clearance.id) }}" 
+                                           class="btn btn-sm btn-success" title="Create Shipment" data-dynamic>
+                                            <i class="fas fa-shipping-fast"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-passport fa-3x text-muted mb-3"></i>
+                    <h4>No Custom Clearances Found</h4>
+                    <p class="text-muted">
+                        {% if status_filter or clearance_type or date_from or date_to %}
+                        No clearances match your filter criteria.
+                        {% else %}
+                        Start by adding your first custom clearance.
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('main.add_custom_clearance') }}" class="btn btn-primary" data-dynamic>
+                        <i class="fas fa-plus"></i> Add First Clearance
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% if clearances %}
+            <div class="content-card">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            Showing {{ clearances|length }} clearances
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button class="btn btn-sm btn-outline-primary" onclick="exportToExcel()">
+                            <i class="fas fa-download"></i> Export to Excel
+                        </button>
+                    </div>
+                </div>
             </div>
             {% endif %}
         </div>
-        {% if clearances %}
-        <div class="card-footer">
-            <div class="row">
-                <div class="col-md-6">
-                    <small class="text-muted">
-                        Showing {{ clearances|length }} clearances
-                    </small>
-                </div>
-                <div class="col-md-6 text-end">
-                    <button class="btn btn-sm btn-outline-primary" onclick="exportToExcel()">
-                        <i class="fas fa-download"></i> Export to Excel
-                    </button>
-                </div>
-            </div>
-        </div>
-        {% endif %}
     </div>
-</div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize DataTable
-    $('#clearancesTable').DataTable({
-        pageLength: 25,
-        order: [[6, 'desc']], // Sort by created date
-        responsive: true
-    });
-});
-</script>
-{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize DataTable
+            $('#clearancesTable').DataTable({
+                pageLength: 25,
+                order: [[6, 'desc']], // Sort by created date
+                responsive: true
+            });
+        });
+
+        function exportToExcel() {
+            // Simple export function
+            const table = document.getElementById('clearancesTable');
+            const html = table.outerHTML;
+            const blob = new Blob([html], {type: 'application/vnd.ms-excel'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'custom-clearances-' + new Date().toISOString().split('T')[0] + '.xls';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>

@@ -104,7 +104,7 @@
                     {% if invoice.c_address_line2 %}{{ invoice.c_address_line2 }}<br>{% endif %}
                     {{ invoice.c_city or 'CITY' }}{% if invoice.c_state %}, {{ invoice.c_state }}{% endif %}<br>
                     {% if invoice.c_postal_code %}Postal Code: {{ invoice.c_postal_code }}<br>{% endif %}
-                    Country: {{ invoice.c_country or '' }}<br>   <!-- removed hardcoded 'COUNTRY' -->
+                    Country: {{ invoice.c_country or '' }}<br>
                     {% if invoice.c_gst_number %}GST: {{ invoice.c_gst_number }}<br>{% endif %}
                     {% if invoice.c_contact_person %}Contact: {{ invoice.c_contact_person }}<br>{% endif %}
                 </div>
@@ -169,7 +169,7 @@
         </tr>
         <tr>
             <td>{{ invoice.transport_mode or 'SEA' }}</td>
-            <td></td>  <!-- removed hardcoded "FACTORY PREMISES" -->
+            <td></td>
             <td><strong>INDIA</strong></td>
         </tr>
         <tr>
